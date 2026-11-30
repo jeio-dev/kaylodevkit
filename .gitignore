@@ -7,3 +7,9 @@ development/package/
 # Local contributor guidance; keep out of Git-based user installs.
 /AGENT.md
 /AGENTS.md
+# Private planning and domain files, linked from outside the repo.
+# No trailing slashes: these are symlinks, not directories.
+/.scratch
+/CLAUDE.md
+/GLOSSARY.md
+/docs
