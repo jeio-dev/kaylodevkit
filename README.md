@@ -1,0 +1,62 @@
+# kaylodevkit
+
+**Nothing is taken on trust.** The Kit is to be a set of Claude Code skills made around that idea:
+
+- **For your work**: a requirement becomes a numbered check in the spec. The same check must hold in the ticket, in the running result and before an independent reviewer who gives a yes or no.
+- **For the skills themselves**: one that Claude can pick by itself (a guide) must beat not having it, in written test situations kept under `scenarios/`, before it is released. Release notes name any exception.
+
+That is what is different. The ideas borrowed along the way come from [Matt Pocock's skills](https://github.com/mattpocock/skills) and Lauren Tan's pstack, a folder of [cursor/plugins](https://github.com/cursor/plugins); no text is copied, and [SOURCES.md](SOURCES.md) is the record, skill by skill, of what was taken, what differs and what was left out.
+
+The Kit is personal and unsupported: made for one person, public to be read. It is being built one skill at a time. **A skill exists once it is listed, by name, under one of the next six headings**; while none is, there is nothing to install.
+
+## Loop
+
+When taking an idea to a merged change: settle what is wanted, write down what was agreed, cut it into tickets if it is too big for one build, then build each ticket and deliver it as a pull request. Skills here are commands, which only the user starts, by typing their name; all others are guides.
+
+## Settle it
+
+When what is wanted, what a word means or which rule holds is still open.
+
+## Find out
+
+When a decision waits on a fact: how the code works, why it is so, what a source says, or what trying it shows.
+
+## Shape it
+
+When the form is in question: of one part, of the whole, or of how it copes when running.
+
+## Make it
+
+When work is cut up, tracked, written or repaired.
+
+## Prove it
+
+Before anyone says a change works or is ready to merge.
+
+## Install
+
+Always both, in this order, so that a skill since dropped or renamed does not linger:
+
+```
+npx skills remove jeio-dev/kaylodevkit -g -y
+npx skills add jeio-dev/kaylodevkit@<tag> -g -a claude-code -s '*' -y
+```
+
+- **First install**: `remove` finds nothing and says so. If `add` fails, there is no Kit until it is run again.
+- **Before v1.0.0**: leave out `@<tag>`; the copy is the tip of `main`. The v0.x tags belong to a different, earlier product (kept at the tag `archive/pre-restart`): do not install them.
+- **Update**: the same two commands with the new tag, or none before v1.0.0. Never a bare `npx skills update -g`, which also updates skills from elsewhere.
+- **Roll back**: the same with an older tag, or a full commit hash in its place where there is none.
+- **When**: between builds. Open sessions may pick up new text partway.
+
+## Release
+
+An agent does every step but the yes.
+
+1. Confirm that `main` passes `scripts/check` in CI, and that every changed skill passed all that [WRITING.md](WRITING.md) asks of it.
+2. Pick the number from the changes since the last release, and draft the notes, which are the only changelog. Major: a skill is removed, renamed or used differently. Minor: a new skill or capability. Patch: wording and fixes. The first is v1.0.0.
+3. Pause for the user's yes on both.
+4. Tag `main`, push the tag and publish the GitHub release as Latest.
+5. Install that tag; confirm that the lock file shows it and that the installed set equals `skills/`.
+6. In a fresh session, confirm that every guide is listed with no description dropped, and that one command runs when typed.
+
+If 5 or 6 fails, reinstall the release before (or, for the first, the commit before) and fix it in a patch. A published tag is never moved.
