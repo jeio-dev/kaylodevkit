@@ -9,14 +9,14 @@ const { git, makeFolder, makeRepo, runFile, runScript } = require('./fixture.js'
 const source = (name, label = 'Own') =>
   `## ${name}\n\n- **Label**: ${label}\n- **From**: none\n- **Took**: nothing\n- **Differs**: it is invented\n- **Left out**: nothing\n\n`;
 
-const page = (name, { before = 'You need one.', during, after, judge = '1. It is there.', more = '' } = {}) =>
+const page = (name, { before = 'You need one.', during, after, more } = {}) =>
   [
     `# ${name}`,
     'You get one.',
     `## Before\n\n${before}`,
     during && `## During\n\n${during}`,
     after && `## After\n\n${after}`,
-    `## Judge it by\n\n${judge}`,
+    '## Judge it by\n\n1. It is there.',
     more,
   ]
     .filter(Boolean)
@@ -79,19 +79,22 @@ test('an unknown option is refused', () => {
   assert.match(run.output, /usage/);
 });
 
-// The passing fixture with some files changed, or removed when undefined, must
-// give exactly this one fault.
-function assertOneFault(t, changes, fault) {
-  const files = Object.fromEntries(
+// The passing fixture with some files changed, or removed when undefined.
+function changed(changes) {
+  return Object.fromEntries(
     Object.entries({ ...passing, ...changes }).filter(([, text]) => text !== undefined),
   );
-  const run = runScript('check', makeRepo(t, files));
+}
+
+// Such a fixture must give exactly this one fault.
+function assertOneFault(t, changes, fault) {
+  const run = runScript('check', makeRepo(t, changed(changes)));
   assert.equal(run.output, `${fault}\ncheck: 1 fault\n`);
   assert.equal(run.status, 1);
 }
 
 function assertPasses(t, changes) {
-  const run = runScript('check', makeRepo(t, { ...passing, ...changes }));
+  const run = runScript('check', makeRepo(t, changed(changes)));
   assert.equal(run.output, 'check: no faults\n');
   assert.equal(run.status, 0);
 }
@@ -388,8 +391,9 @@ test('rule 6: a skill without a SOURCES.md entry', (t) => {
 });
 
 test('rule 6: no SOURCES.md', (t) => {
-  const run = runScript('check', makeRepo(t, Object.fromEntries(Object.entries(passing).filter(([name]) => name !== 'SOURCES.md'))));
-  assert.match(run.output, /^SOURCES\.md: no entry for "a-guide"$/m);
+  const names = ['a-guide', 'b-guide', 'scope'];
+  const run = runScript('check', makeRepo(t, changed({ 'SOURCES.md': undefined })));
+  assert.equal(run.output, `${names.map((name) => `SOURCES.md: no entry for "${name}"\n`).join('')}check: 3 faults\n`);
   assert.equal(run.status, 1);
 });
 
@@ -423,7 +427,7 @@ test('rule 6: a label the Kit does not have', (t) => {
   assertOneFault(
     t,
     sourceless((text) => text.replace('Own', 'Copied')),
-    'SOURCES.md:5: entry "a-guide" has Label "Copied", not Own, Combined or Adapted',
+    'SOURCES.md:5: entry "a-guide" has Label "Copied", not one of: Own, Combined, Adapted',
   );
 });
 
@@ -694,3 +698,137 @@ for (const [what, link] of [
 test('rule 11 allows naming its Page without a link', (t) => {
   assertPasses(t, { [guide]: `${passing[guide]}\nNever read \`pages/a-guide.md\`.\n` });
 });
+
+test('rule 5: a Page in a folder of its own', (t) => {
+  assertOneFault(t, { 'pages/sub/b-guide.md': '# b-guide\n' }, 'pages/sub/b-guide.md: has no skill, skills/sub/b-guide/SKILL.md');
+});
+
+test('rule 5: a Page whose name ends in capitals', (t) => {
+  assertOneFault(t, { 'pages/gone.MD': '# gone\n' }, 'pages/gone.MD: has no skill, skills/gone/SKILL.md');
+});
+
+test('rule 6: two entries for a skill', (t) => {
+  assertOneFault(
+    t,
+    sourceless((text) => text + source('a-guide')),
+    'SOURCES.md:32: entry "a-guide" is repeated',
+  );
+});
+
+for (const [what, text] of [
+  ['an underlined heading', 'Common questions\n---'],
+  ['a title underlined', 'Common questions\n==='],
+]) {
+  test(`rule 7: ${what}`, (t) => {
+    assertOneFault(
+      t,
+      editPage('b-guide', (old) => `${old}\n${text}\n\nOne.\n`),
+      'pages/b-guide.md:13: unknown heading "Common questions"',
+    );
+  });
+}
+
+for (const [what, opening] of [
+  ['HTML', '<br>'],
+  ['two lines', 'You get one.\nAnd another.'],
+  ['a code block', '```\ncode\n```'],
+]) {
+  test(`rule 7: ${what} for an opening line`, (t) => {
+    assertOneFault(
+      t,
+      editPage('b-guide', (old) => old.replace('You get one.', opening)),
+      'pages/b-guide.md:1: needs one opening line under the title',
+    );
+  });
+}
+
+for (const [what, before] of [
+  ['a rule', '***'],
+  ['HTML', '<table></table>'],
+  ['a table without outer pipes', 'You | need\n--- | ---'],
+  ['a code block', '```\ncode\n```'],
+]) {
+  test(`rule 8: Before opens with ${what}`, (t) => {
+    assertOneFault(
+      t,
+      aGuidePage({ before: `${before}\n\nYou need one.` }),
+      'pages/a-guide.md:7: Before must open with the situation, as a paragraph',
+    );
+  });
+}
+
+for (const [what, text] of [
+  ['with words after it', 'Then type `/scope 14`.'],
+  ['without code marks', 'Then type /scope.'],
+  ['as a link', 'Then type [scope](scope.md).'],
+]) {
+  test(`rule 8: a command named in After ${what}, and no Next: line`, (t) => {
+    assertOneFault(
+      t,
+      aGuidePage({ after: text }),
+      'pages/a-guide.md: After names "/scope", but has no "Next:" line',
+    );
+  });
+}
+
+for (const named of ['`/gone 14`', '/gone']) {
+  test(`rule 8: Next: ${named}`, (t) => {
+    assertOneFault(
+      t,
+      aGuidePage({ after: `Next: ${named}` }),
+      'pages/a-guide.md:15: "Next:" names "/gone", which does not exist',
+    );
+  });
+}
+
+for (const line of ['Used; called by: scope', '| Called by | scope |', '**Called by:** scope', 'Called by [scope](scope.md)']) {
+  test(`rule 8: "${line}" is written`, (t) => {
+    assertOneFault(
+      t,
+      aGuidePage({ during: `${line}\n\nCalls: [b-guide](b-guide.md)` }),
+      'pages/a-guide.md:11: Called by is worked out, never written',
+    );
+  });
+}
+
+test('rule 8 allows "called by" in a sentence, paths, and a command named on its own Page', (t) => {
+  assertPasses(t, {
+    ...aGuidePage({ before: 'You need one.\n\nCalled by accident, it stops.', after: 'Saved in docs/spec and /spec/x.' }),
+    ...editPage('scope', (text) => text.replace('Next: `/spec`', 'You can type `/scope` again.')),
+  });
+});
+
+test('rule 9: a call in a comment is not a call', (t) => {
+  assertOneFault(
+    t,
+    { [guide]: passing[guide].replace('`Skill(b-guide)`', '<!-- Skill(b-guide) -->') },
+    'pages/a-guide.md:13: "Calls:" names "b-guide", which skills/a-guide/SKILL.md does not call',
+  );
+});
+
+test('rule 10 allows an example call in a code block', (t) => {
+  assertPasses(t, { [guide]: `${passing[guide]}\n\`\`\`\nSkill(name)\n\`\`\`\n` });
+});
+
+test('rule 10: a guide names a command not built yet', (t) => {
+  assertOneFault(
+    t,
+    { [guide]: `${passing[guide]}\nThen \`/spec 14\`.\n` },
+    `${guide}:10: names "/spec", which is not built yet; only a command may`,
+  );
+});
+
+test('rule 10 allows a guide to name a built command and what is not the Kit\'s', (t) => {
+  assertPasses(t, { [guide]: `${passing[guide]}\nThen \`/scope\`, or \`/context\`. See /tmp/spec.\n` });
+});
+
+for (const link of [
+  '<https://github.com/x/y/blob/main/pages/a-guide.md>',
+  'https://github.com/x/y/blob/main/pages/a-guide.md',
+  '[page](../../pages/./a-guide.md)',
+  '[page](../../pages//a-guide.md)',
+]) {
+  test(`rule 11: SKILL.md links to its Page by ${link}`, (t) => {
+    assertOneFault(t, { [guide]: `${passing[guide]}\n${link}\n` }, `${guide}:10: links to its Page`);
+  });
+}

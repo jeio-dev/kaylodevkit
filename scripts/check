@@ -28,6 +28,7 @@ const rules = [
 
 const commands = ['scope', 'spec', 'tickets', 'build', 'deliver'];
 const headings = ['Before', 'During', 'After', 'Judge it by', 'Seen in use'];
+const sourceFields = ['Label', 'From', 'Took', 'Differs', 'Left out'];
 const labels = ['Own', 'Combined', 'Adapted'];
 const privatePaths = ['AGENTS.md', 'CLAUDE.md', 'GLOSSARY.md', 'docs', '.scratch', '.claude'];
 
@@ -67,7 +68,7 @@ function checkCommands({ skills }) {
   return skills.flatMap(({ name, file, frontmatter }) => {
     if (!frontmatter?.values) return [];
     const value = frontmatter.values.get(key);
-    if (commands.includes(name)) {
+    if (isCommand(name)) {
       // A quoted "true" is text in YAML, not a yes.
       return value?.bare && value.text === 'true' ? [] : `${file}: a command must set "${key}: true"`;
     }
@@ -92,7 +93,7 @@ function checkLinks({ files, read }) {
 
   function resolves(file, target) {
     if (/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(target)) return true;
-    const place = decode(target.replace(/[?#].*$/s, ''));
+    const place = withoutHeading(target);
     if (place === '') return true;
     const from = place.startsWith('/') ? '.' : path.posix.dirname(file);
     return targets.has(path.posix.join(from, place).replace(/(.)\/$/, '$1'));
@@ -107,35 +108,33 @@ function checkPrivatePaths({ tracked }) {
 }
 
 // Rule 5: every skill has a Page, and every Page a skill.
-function checkPagesExist({ files, skills }) {
-  const built = skills.filter((skill) => skill.built);
-  const names = new Set(built.map(({ name }) => name));
-  const missing = built
-    .filter(({ name }) => !files.has(`pages/${name}.md`))
-    .map(({ name, file }) => `${file}: has no Page, pages/${name}.md`);
-  const orphans = [...files]
-    .map((file) => /^pages\/([^/]+)\.md$/.exec(file)?.[1])
-    .filter((name) => name && !names.has(name))
-    .map((name) => `pages/${name}.md: has no skill, skills/${name}/SKILL.md`);
+function checkPagesExist({ files, builtSkills, builtNames }) {
+  const missing = builtSkills
+    .filter(({ name }) => !files.has(pageOf(name)))
+    .map(({ name, file }) => `${file}: has no Page, ${pageOf(name)}`);
+  const orphans = [...files].flatMap((file) => {
+    const name = /^pages\/(.+)\.md$/i.exec(file)?.[1];
+    if (!name || (builtNames.has(name) && file === pageOf(name))) return [];
+    return `${file}: has no skill, skills/${name}/SKILL.md`;
+  });
   return [...missing, ...orphans];
 }
 
-// Rule 6: every skill has a SOURCES.md entry: a heading with its name, then
+// Rule 6: every skill has one SOURCES.md entry: a heading with its name, then
 // "- **Field**: value" lines. A value may be a list indented under its field.
-function checkSources({ files, read, skills }) {
+function checkSources({ files, read, builtSkills }) {
   const file = 'SOURCES.md';
-  const entries = files.has(file) ? readSections(read(file)) : [];
-  return skills.filter((skill) => skill.built).flatMap(({ name }) => {
-    const entry = entries.find(({ title }) => title.replaceAll('`', '') === name);
+  const sections = files.has(file) ? readSections(read(file)) : [];
+  return builtSkills.flatMap(({ name }) => {
+    const [entry, ...others] = sections.filter(({ title }) => title.replaceAll('`', '') === name);
     if (!entry) return `${file}: no entry for "${name}"`;
     const fields = readFields(entry.lines);
     const at = `${file}:${entry.line}: entry "${name}" has`;
     const label = fields.get('Label');
     return [
-      ...['Label', 'From', 'Took', 'Differs', 'Left out']
-        .filter((field) => !fields.get(field))
-        .map((field) => `${at} no ${field}`),
-      ...(label && !labels.includes(label) ? [`${at} Label "${label}", not Own, Combined or Adapted`] : []),
+      ...sourceFields.filter((field) => !fields.get(field)).map((field) => `${at} no ${field}`),
+      ...(label && !labels.includes(label) ? [`${at} Label "${label}", not one of: ${labels.join(', ')}`] : []),
+      ...others.map(({ line }) => `${file}:${line}: entry "${name}" is repeated`),
     ];
   });
 }
@@ -159,97 +158,114 @@ function readFields(lines) {
 
 // Rule 7: a Page has its title, one opening line and known headings in order,
 // none empty. A guide may drop During and After; Seen in use is always optional.
-function checkPageHeadings({ skills }) {
-  return skills.filter(({ page }) => page).flatMap(({ name, page }) => {
-    const [before, title, ...sections] = page.sections;
-    if (!isEmpty(before) || title?.level !== 1 || title.title !== name) {
+function checkPageHeadings({ describedSkills }) {
+  return describedSkills.flatMap(({ name, page }) => {
+    const [preamble, title, ...sections] = page.sections;
+    if (!isEmpty(preamble) || title?.level !== 1 || title.title !== name) {
       return `${page.file}:1: must start with "# ${name}"`;
     }
     const faults = [];
     const opening = readBlocks(title);
-    if (opening.length !== 1 || !isParagraph(opening[0])) {
+    if (opening.length !== 1 || !isParagraph(opening[0]) || opening[0].text.includes('\n')) {
       faults.push(`${page.file}:${title.line}: needs one opening line under the title`);
     }
 
     const seen = [];
     for (const section of sections) {
       const at = `${page.file}:${section.line}:`;
-      const place = section.level === 2 ? headings.indexOf(section.title) : -1;
-      if (place === -1) faults.push(`${at} unknown heading "${section.title}"`);
-      else if (seen.includes(place)) faults.push(`${at} "${section.title}" is repeated`);
-      else if (seen.some((other) => other > place)) faults.push(`${at} "${section.title}" is out of order`);
+      const order = section.level === 2 ? headings.indexOf(section.title) : -1;
+      if (order === -1) faults.push(`${at} unknown heading "${section.title}"`);
+      else if (seen.includes(order)) faults.push(`${at} "${section.title}" is repeated`);
+      else if (seen.some((other) => other > order)) faults.push(`${at} "${section.title}" is out of order`);
       else if (isEmpty(section)) faults.push(`${at} "${section.title}" is empty`);
-      if (place !== -1) seen.push(place);
+      if (order !== -1) seen.push(order);
     }
 
-    const required = commands.includes(name) ? ['Before', 'During', 'After', 'Judge it by'] : ['Before', 'Judge it by'];
-    const missing = required.filter((heading) => !seen.includes(headings.indexOf(heading)));
+    const missing = requiredHeadings(name).filter((heading) => !seen.includes(headings.indexOf(heading)));
     return [...faults, ...missing.map((heading) => `${page.file}: no "${heading}" heading`)];
   });
 }
 
+function requiredHeadings(name) {
+  return isCommand(name) ? ['Before', 'During', 'After', 'Judge it by'] : ['Before', 'Judge it by'];
+}
+
 // Rule 8: the situation opens Before, "Calls:" is in During when the skill calls
-// any, and "Next:" is in After when the Page names a next command. A command's
-// Next may name a command not built yet. Called by is never written.
-function checkFixedPlaces({ skills }) {
-  const built = namesOf(skills);
-  return skills.filter(({ page }) => page).flatMap(({ name, file, calls, page }) => {
-    const faults = [];
-    const before = readBlocks(findSection(page, 'Before'))[0];
-    if (before && !isParagraph(before)) {
-      faults.push(`${page.file}:${before.line}: Before must open with the situation, as a paragraph`);
-    }
+// any, and "Next:" is in After when the Page names a next command. Called by is
+// never written.
+function checkFixedPlaces({ describedSkills, builtNames }) {
+  return describedSkills.flatMap((skill) => [
+    ...checkSituation(skill),
+    ...checkMark(skill, 'Calls:', 'During'),
+    ...checkCallsLine(skill, builtNames),
+    ...checkMark(skill, 'Next:', 'After'),
+    ...checkNextLine(skill, builtNames),
+    ...checkCalledBy(skill),
+  ]);
+}
 
-    for (const [mark, heading] of [['Calls:', 'During'], ['Next:', 'After']]) {
-      for (const { line } of findMarks(page, mark).filter((found) => found.heading !== heading)) {
-        faults.push(`${page.file}:${line}: "${mark}" belongs in ${heading}`);
-      }
-      for (const { line } of findMarks(page, mark).filter((found) => found.heading === heading).slice(1)) {
-        faults.push(`${page.file}:${line}: "${mark}" is repeated`);
-      }
-    }
+function checkSituation({ page }) {
+  const [first] = readBlocks(findSection(page, 'Before'));
+  if (!first || isParagraph(first)) return [];
+  return [`${page.file}:${first.line}: Before must open with the situation, as a paragraph`];
+}
 
-    const [callsLine] = findMarks(page, 'Calls:');
-    const called = calls.find((call) => isCallable(call.name, built));
-    // A command without During is already a fault.
-    const duringMissing = commands.includes(name) && !hasSection(page, 'During');
-    if (callsLine && !readCallLinks(callsLine)) {
-      faults.push(`${page.file}:${callsLine.line}: "Calls:" must be only links, such as "Calls: [a](a.md), [b](b.md)"`);
-    } else if (!callsLine && called && !duringMissing) {
-      faults.push(`${page.file}: During has no "Calls:" line, though ${file} calls "${called.name}"`);
-    }
-
-    const [next] = findMarks(page, 'Next:');
-    if (next) {
-      const unknown = findTyped(next.value).filter(
-        (typed) => !built.has(typed) && !(commands.includes(name) && commands.includes(typed)),
-      );
-      if (!next.value) faults.push(`${page.file}:${next.line}: "Next:" is empty`);
-      faults.push(...unknown.map((typed) => `${page.file}:${next.line}: "Next:" names "/${typed}", which does not exist`));
-    } else {
-      const typed = findSection(page, 'After').lines.flatMap(({ text }) => findTyped(text));
-      const command = typed.find((other) => commands.includes(other));
-      if (command) faults.push(`${page.file}: After names "/${command}", but has no "Next:" line`);
-    }
-
-    for (const { text, line } of page.sections.flatMap(({ lines }) => lines)) {
-      if (/^[\s>*_-]*Called by\b/.test(text)) faults.push(`${page.file}:${line}: Called by is worked out, never written`);
-    }
-    return faults;
+function checkMark({ page }, mark, heading) {
+  let found = false;
+  return findMarks(page, mark).flatMap((line) => {
+    if (line.heading !== heading) return `${page.file}:${line.line}: "${mark}" belongs in ${heading}`;
+    if (found) return `${page.file}:${line.line}: "${mark}" is repeated`;
+    found = true;
+    return [];
   });
 }
 
+function checkCallsLine({ name, file, calls, page }, builtNames) {
+  const [line] = findMarks(page, 'Calls:');
+  if (line) {
+    if (readCallLinks(line)) return [];
+    return [`${page.file}:${line.line}: "Calls:" must be only links, such as "Calls: [a](a.md), [b](b.md)"`];
+  }
+  const called = calls.find((call) => isCallable(call.name, builtNames));
+  // A command without During is already a fault.
+  if (!called || (isCommand(name) && !findSection(page, 'During').title)) return [];
+  return [`${page.file}: During has no "Calls:" line, though ${file} calls "${called.name}"`];
+}
+
+function checkNextLine({ name, page }, builtNames) {
+  const [next] = findMarks(page, 'Next:');
+  if (!next) {
+    const command = findSection(page, 'After')
+      .lines.flatMap(({ text }) => [...findTyped(text), ...findPageLinks(text)])
+      .find((other) => isCommand(other) && other !== name);
+    return command ? [`${page.file}: After names "/${command}", but has no "Next:" line`] : [];
+  }
+  const at = `${page.file}:${next.line}: "Next:"`;
+  if (!next.value) return [`${at} is empty`];
+  // A command may name a command not built yet.
+  return findTyped(next.value)
+    .filter((typed) => !builtNames.has(typed) && !(isCommand(name) && isCommand(typed)))
+    .map((typed) => `${at} names "/${typed}", which does not exist`);
+}
+
+function checkCalledBy({ page }) {
+  const written = /\bcalled by[*_\s]*[:|]|^\s*(?:[-*+>]\s+)?(?:\*\*|__)called by\b|^\s*[-*+>]\s+called by\b|^\s*called by \[/i;
+  return page.sections
+    .flatMap(({ lines }) => lines)
+    .filter(({ text }) => written.test(text))
+    .map(({ line }) => `${page.file}:${line}: Called by is worked out, never written`);
+}
+
 // Rule 9: a Page's "Calls:" line names exactly the skills SKILL.md calls.
-function checkPageCalls({ skills }) {
-  const built = namesOf(skills);
-  return skills.filter(({ page }) => page).flatMap(({ file, calls, page }) => {
+function checkPageCalls({ describedSkills, builtNames }) {
+  return describedSkills.flatMap(({ file, calls, page }) => {
     const line = findMarks(page, 'Calls:').find(({ heading }) => heading === 'During');
     const links = line && readCallLinks(line);
     if (!links) return [];
     const at = `${page.file}:${line.line}: "Calls:"`;
-    const called = new Set(calls.map((call) => call.name).filter((name) => isCallable(name, built)));
+    const called = new Set(calls.map((call) => call.name).filter((name) => isCallable(name, builtNames)));
     const faults = links.flatMap(({ name, target }) => {
-      if (!built.has(name)) return `${at} names "${name}", which does not exist`;
+      if (!builtNames.has(name)) return `${at} names "${name}", which does not exist`;
       if (!called.has(name)) return `${at} names "${name}", which ${file} does not call`;
       if (target !== `${name}.md`) return `${at} links "${name}" to "${target}", not "${name}.md"`;
       return [];
@@ -261,36 +277,46 @@ function checkPageCalls({ skills }) {
 }
 
 // Rule 10: every skill a SKILL.md calls exists, and is not a command. A call is
-// written Skill(name); a command the user may type next is written /name.
-function checkCalls({ skills }) {
-  const built = namesOf(skills);
-  return skills.filter((skill) => skill.built).flatMap(({ file, calls }) =>
-    calls.flatMap(({ name, line }) => {
-      if (commands.includes(name)) return `${file}:${line}: calls "${name}", a command, which only the user can start`;
-      return built.has(name) ? [] : `${file}:${line}: calls "${name}", which does not exist`;
+// written Skill(name). A command the user may type next is written /name, which
+// is not a call; one not built yet may be named only by a command. Other /names
+// are not judged, since they may be Claude Code's own.
+function checkCalls({ builtSkills, builtNames }) {
+  return builtSkills.flatMap(({ name, file, calls, typed }) => [
+    ...calls.flatMap((call) => {
+      const at = `${file}:${call.line}: calls "${call.name}"`;
+      if (isCommand(call.name)) return `${at}, a command, which only the user can start`;
+      return builtNames.has(call.name) ? [] : `${at}, which does not exist`;
     }),
-  );
+    ...typed
+      .filter((other) => !isCommand(name) && isCommand(other.name) && !builtNames.has(other.name))
+      .map((other) => `${file}:${other.line}: names "/${other.name}", which is not built yet; only a command may`),
+  ]);
 }
 
 // Rule 11: SKILL.md never links to its Page.
-function checkPageLinks({ read, skills }) {
-  return skills.filter((skill) => skill.built).flatMap(({ name, file }) =>
-    findLinks(read(file))
-      .filter(({ target }) => decode(target.replace(/[?#].*$/s, '')).endsWith(`/pages/${name}.md`))
-      .map(({ line }) => `${file}:${line}: links to its Page`),
-  );
+function checkPageLinks({ read, builtSkills }) {
+  return builtSkills.flatMap(({ name, file }) => {
+    const text = read(file);
+    const links = findLinks(text).filter(({ target }) => {
+      const place = path.posix.normalize(withoutHeading(target));
+      return place.endsWith(`/${pageOf(name)}`);
+    });
+    const addresses = findAddresses(text).filter(({ target }) => target.includes(`/${pageOf(name)}`));
+    const lines = new Set([...links, ...addresses].map(({ line }) => line));
+    return [...lines].map((line) => `${file}:${line}: links to its Page`);
+  });
 }
 
-function namesOf(skills) {
-  return new Set(skills.filter((skill) => skill.built).map(({ name }) => name));
+function pageOf(name) {
+  return `pages/${name}.md`;
 }
 
-function isCallable(name, built) {
-  return built.has(name) && !commands.includes(name);
+function isCommand(name) {
+  return commands.includes(name);
 }
 
-function hasSection(page, heading) {
-  return page.sections.some(({ level, title }) => level === 2 && title === heading);
+function isCallable(name, builtNames) {
+  return builtNames.has(name) && !isCommand(name);
 }
 
 function findSection(page, heading) {
@@ -313,9 +339,15 @@ function readCallLinks({ value }) {
   return [...value.matchAll(new RegExp(link, 'g'))].map(([, name, target]) => ({ name, target }));
 }
 
-// The names written as the user would type them: `/name`.
+// The names written as the user would type them, such as /name or /name 14, but
+// not paths.
 function findTyped(text) {
-  return [...text.matchAll(/`\/([a-z][a-z0-9-]*)`/g)].map(([, name]) => name);
+  return [...text.matchAll(/(?<=^|[\s(`"'])\/([a-z][a-z0-9-]*)(?![\w/-]|\.\w)/g)].map(([, name]) => name);
+}
+
+// The names of the skills whose Pages a Page links to.
+function findPageLinks(text) {
+  return findLinks(text).flatMap(({ target }) => /^(?:\.\/)?([^/]+)\.md$/.exec(withoutHeading(target))?.[1] ?? []);
 }
 
 function refuse(message) {
@@ -333,7 +365,17 @@ function readRepo(folder) {
     ),
   );
   const read = (file) => fs.readFileSync(path.join(folder, file), 'utf8');
-  return { tracked, files, read, skills: readSkills(files, read) };
+  const skills = readSkills(files, read);
+  const builtSkills = skills.filter(({ built }) => built);
+  return {
+    tracked,
+    files,
+    read,
+    skills,
+    builtSkills,
+    builtNames: new Set(builtSkills.map(({ name }) => name)),
+    describedSkills: builtSkills.filter(({ page }) => page),
+  };
 }
 
 function readSkills(files, read) {
@@ -341,10 +383,9 @@ function readSkills(files, read) {
   return [...names].sort().map((name) => {
     const file = `skills/${name}/SKILL.md`;
     const built = files.has(file);
-    const pageFile = `pages/${name}.md`;
-    const page = built && files.has(pageFile) ? { file: pageFile, sections: readSections(read(pageFile)) } : undefined;
     const text = built ? read(file) : '';
-    return { name, file, built, page, calls: findCalls(text), frontmatter: built ? parseFrontmatter(text) : undefined };
+    const page = built && files.has(pageOf(name)) ? { file: pageOf(name), sections: readSections(read(pageOf(name))) } : undefined;
+    return { name, file, built, page, ...findNames(text), frontmatter: built ? parseFrontmatter(text) : undefined };
   });
 }
 
@@ -408,14 +449,27 @@ function parseQuoted(text) {
   return { text: closed[1].replace(/\\(.)/g, (_, c) => ({ n: '\n', t: '\t' })[c] ?? c), bare: false };
 }
 
-// Splits Markdown at its headings, leaving out code blocks and comments. What
-// comes before the first heading has an empty title.
+// Splits Markdown at its headings, leaving out comments and what is inside code
+// blocks, whose lines become "```". What comes before the first heading has an
+// empty title; an underlined heading has level 0, since the Kit uses only #.
 function readSections(markdown) {
   const sections = [{ title: '', level: 0, line: 1, lines: [] }];
-  blankComments(blankFences(markdown)).split('\n').forEach((text, index) => {
+  const add = (title, level, line) => sections.push({ title, level, line, lines: [] });
+  const raw = markdown.split(/\r?\n/);
+  const unfenced = blankFences(markdown).split('\n');
+  blankComments(unfenced.join('\n')).split('\n').forEach((text, index) => {
+    const line = index + 1;
     const heading = /^ {0,3}(#{1,6})(?:\s+(.*?))?(?:\s+#+)?\s*$/.exec(text);
-    if (heading) sections.push({ title: heading[2] ?? '', level: heading[1].length, line: index + 1, lines: [] });
-    else sections.at(-1).lines.push({ text, line: index + 1 });
+    const above = sections.at(-1).lines.at(-1);
+    if (heading) {
+      add(heading[2] ?? '', heading[1].length, line);
+    } else if (/^ {0,3}(=+|-+)\s*$/.test(text) && above && above.text.trim() !== '' && isParagraph(above)) {
+      sections.at(-1).lines.pop();
+      add(above.text.trim(), 0, above.line);
+    } else {
+      const isCode = unfenced[index].trim() === '' && raw[index].trim() !== '';
+      sections.at(-1).lines.push({ text: isCode ? '```' : text, line });
+    }
   });
   return sections;
 }
@@ -440,16 +494,33 @@ function readBlocks(section) {
 }
 
 function isParagraph({ text }) {
-  return !/^\s*([-*+]\s|\d+[.)]\s|[|>])/.test(text);
+  const other = /^\s*(?:[-*+]\s|\d+[.)]\s|[|><]|```|([-*_])\s*(?:\1\s*){2,}$)/;
+  const tableRow = /^[\s:|-]*-[\s:|-]*$/;
+  return !other.test(text) && !text.split('\n').some((line) => line.includes('|') && tableRow.test(line));
 }
 
-function findCalls(text) {
-  // A permission such as Skill(name) in frontmatter is not a call.
-  const body = text.replace(/^---\r?\n[\s\S]*?\n---(?=\r?\n|$)/, blank);
-  return [...body.matchAll(/\bSkill\(([^()\n]*)\)/g)].map((match) => ({
-    name: match[1].trim(),
-    line: body.slice(0, match.index).split('\n').length,
-  }));
+// The skills a SKILL.md calls, and the names it tells the user to type. Examples
+// in code blocks, comments and frontmatter (where Skill(name) is a permission)
+// are neither.
+function findNames(text) {
+  const body = blankComments(blankFences(text.replace(/^---\r?\n[\s\S]*?\n---(?=\r?\n|$)/, blank)));
+  const calls = [];
+  const typed = [];
+  body.split('\n').forEach((lineText, index) => {
+    const line = index + 1;
+    for (const match of lineText.matchAll(/\bSkill\(([^()]*)\)/g)) calls.push({ name: match[1].trim(), line });
+    for (const name of findTyped(lineText)) typed.push({ name, line });
+  });
+  return { calls, typed };
+}
+
+// Addresses written out in the text, with their line numbers.
+function findAddresses(markdown) {
+  return blankCode(markdown)
+    .split('\n')
+    .flatMap((text, index) =>
+      [...text.matchAll(/https?:\/\/[^\s<>]+/g)].map(([target]) => ({ target, line: index + 1 })),
+    );
 }
 
 function findLinks(markdown) {
@@ -499,6 +570,11 @@ function blankFences(markdown) {
     return blank(line);
   });
   return lines.join('\n');
+}
+
+// A link's target without its heading or query.
+function withoutHeading(target) {
+  return decode(target.replace(/[?#].*$/s, ''));
 }
 
 function decode(text) {
