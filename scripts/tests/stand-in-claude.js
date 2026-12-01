@@ -12,7 +12,7 @@ const { values, flags, target } = readArgs(process.argv.slice(2));
 const plan = { ...JSON.parse(process.env.STAND_IN_PLAN) };
 Object.assign(plan, plan.cases?.[values['--case']]);
 
-const call = { values, flags, target, links: [], files: {} };
+const call = { values, flags, target, effort: process.env.CLAUDE_CODE_EFFORT_LEVEL, links: [], files: {} };
 list(target, '');
 fs.appendFileSync(process.env.STAND_IN_LOG, `${JSON.stringify(call)}\n`);
 

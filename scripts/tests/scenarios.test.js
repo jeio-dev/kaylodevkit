@@ -79,8 +79,8 @@ test('a guide hit is run three times in each arm, and each arm reported on a lin
   const { status, calls, repo, ...result } = run(t, guide);
   const commit = git(repo, 'rev-parse', 'HEAD').slice(0, 7);
   assert.deepEqual(resultLines(result), [
-    `find-shells/hit, with the Kit: 3 of 3 passed, skill picked in 3; opus, Claude Code 9.8.7, commit ${commit}`,
-    `find-shells/hit, without the Kit: 0 of 3 passed; opus, Claude Code 9.8.7, commit ${commit}`,
+    `find-shells/hit, with the Kit: 3 of 3 passed, skill picked in 3; opus at medium effort, Claude Code 9.8.7, commit ${commit}`,
+    `find-shells/hit, without the Kit: 0 of 3 passed; opus at medium effort, Claude Code 9.8.7, commit ${commit}`,
   ]);
   assert.equal(status, 0);
   assert.equal(calls.length, 1);
@@ -143,6 +143,13 @@ test('the model is the one in the environment, else the one in settings', (t) =>
   assert.deepEqual(models({}), ['opus', 'opus']);
   const config = makeFolder(t, { 'settings.json': '{"model":"fable"}' });
   assert.deepEqual(models({ env: { CLAUDE_CONFIG_DIR: config } }), ['fable', 'fable']);
+});
+
+test('every call is at medium effort, whatever the caller has set', (t) => {
+  for (const env of [{}, { CLAUDE_CODE_EFFORT_LEVEL: 'max' }]) {
+    const { calls } = run(t, { ...guide, ...scenario('find-shells/miss', miss) }, { env });
+    assert.deepEqual(calls.map(({ effort }) => effort), ['medium', 'medium']);
+  }
 });
 
 test('without a normal model, nothing is run', (t) => {

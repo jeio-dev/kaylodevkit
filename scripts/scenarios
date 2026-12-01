@@ -23,7 +23,7 @@ a case with a grader that forbids the skill (tool: Skill, max: 0).
                          started is finished, so the cost can go over by one run
 
 Runs and judges use your normal model: ANTHROPIC_MODEL, else the one in Claude
-Code's settings. Effort is not set.
+Code's settings. Runs are at medium effort.
 
 Exit status: 0 when every run with the Kit passed, 1 when one did not, 2 when
 there is no result. Whether two of three is enough is for the release bar. A run
@@ -46,6 +46,7 @@ Known limits
   with them.`;
 const pluginName = 'kit';
 const runsPerArm = 3;
+const effort = 'medium';
 const defaultCeiling = 10;
 const smallestAmount = 0.0001;
 
@@ -100,7 +101,7 @@ function main(args) {
     }
     const outcomes = readOutcomes(scenario, result);
     for (const { text } of outcomes) {
-      console.log(`- ${today()}: ${label}, ${text}; ${model}, Claude Code ${result.claudeVersion}, commit ${commit}`);
+      console.log(`- ${today()}: ${label}, ${text}; ${model} at ${effort} effort, Claude Code ${result.claudeVersion}, commit ${commit}`);
     }
     for (const { details } of outcomes) for (const detail of details) console.error(`  ${detail}`);
     status = Math.max(status, ...outcomes.map((outcome) => outcome.status));
@@ -208,7 +209,7 @@ function runScenario(plugin, { skill, name, compared, grants }, { model, left, o
     '--no-publish', '--scaffold', '--trust-plugin',
     '--output-dir', output,
     ...(grants.length > 0 ? ['--allow-tools', ...grants] : []),
-  ], { stdio: ['ignore', 2, 2] });
+  ], { stdio: ['ignore', 2, 2], env: { ...process.env, CLAUDE_CODE_EFFORT_LEVEL: effort } });
   if (run.error) return { fault: `cannot run claude: ${run.error.message}` };
 
   const result = readJson(path.join(output, 'aggregate-result.json'));
