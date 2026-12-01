@@ -2,8 +2,9 @@
 'use strict';
 
 // Reports every run of eight or more words that Kit text shares with the
-// mirror. Exits 1 when it finds any, or 2 when the two cannot be compared.
-// It judges nothing: whether a run is ordinary is the reviewer's call.
+// mirror, a folder holding Upstream. Exits 1 when it finds any, or 2 when the
+// two cannot be compared. It judges nothing: whether a run is ordinary is the
+// reviewer's call.
 
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -12,37 +13,58 @@ const path = require('node:path');
 const usage = 'usage: scripts/overlap <mirror folder> [Kit file or folder ...]   (default: all tracked text)';
 const shortest = 8;
 
-const paired = 'a|abbr|b|blockquote|code|del|details|div|em|h[1-6]|i|ins|kbd|li|mark|ol|p|pre|s|small|span|strong|sub|summary|sup|table|tbody|td|th|thead|tr|u|ul';
-const attributes = '(?:\\s+[\\w:-]+\\s*=\\s*(?:"[^"]*"|\'[^\']*\'|[^\\s"\'<>]+))*\\s*';
+// What stands between letters without parting the word: the marks of emphasis,
+// code and links, invisible characters, and the joiner put in place of others.
+const joiner = '\ue000';
+const joins = `[*\`~[\\]\\u00ad\\u200b-\\u200d\\u2060\\ufeff${joiner}]*`;
+const letters = '[\\p{L}\\p{N}\\p{M}]+';
+const wordPattern = new RegExp(`${letters}(?:${joins}${letters}|${joins}['‘’ʼ＇]${joins}(?=\\p{L})${letters})*`, 'gu');
+const notLetters = /[^\p{L}\p{N}\p{M}]/gu;
 
-// What Markdown puts between words without it being read with them.
-const asidePatterns = [
-  /<!--[\s\S]*?-->/g,
-  new RegExp(`<(?:br|hr|img)${attributes}/?>`, 'gi'),
-  new RegExp(`<(${paired})${attributes}>(?=[^]*?</\\1>)`, 'gi'), // unclosed, it is a placeholder
-  new RegExp(`</(?:${paired})>`, 'gi'),
-  /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:`{3,}|~{3,})[^`\n]*$/gm, // a code block's language
-  /^[ \t>]*\[[^\]\n]+\]:[ \t]*\S+[ \t]*(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\))?[ \t]*$/gm, // a link's definition
-  /(?<=\])\([ \t]*(?:<[^<>\n]*>|(?:[^\s()<>]|\([^\s()]*\))+)(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?\s*\)/g, // a link's target
-  /(?<=\])\[[^\]\n]*\]/g, // a link's reference
-  /\[[\^!][^\]\s]+\]/g, // a footnote or callout
-  /(?<=^[ \t>]*(?:[-*+]|\d+[.)])[ \t]+)\[x\]/gim, // a task's box
+const title = '(?:"(?:\\\\[^]|[^"\\\\])*"|\'(?:\\\\[^]|[^\'\\\\])*\'|\\([^()]*\\))';
+const target = '(?:<[^<>\\n]*>|(?:[^\\s()<>]|\\((?:[^\\s()]|\\([^\\s()]*\\))*\\))*)';
+const attribute = '\\s+(?:open|hidden|[\\w:-]+\\s*=\\s*(?:"[^"]*"|\'[^\']*\'|[^\\s"\'<>]+))';
+
+// What Markdown writes between words that is not read with them, and what is
+// left in its place. Each is compared as a text of its own.
+const marks = [
+  { pattern: new RegExp(`<(?:br|hr|img)(?:${attribute})*\\s*/?>`, 'gi'), left: ' ' },
+  // A tag never closed is a placeholder, which is words.
+  { pattern: new RegExp(`<([a-z][\\w-]*)(?:${attribute})*\\s*>(?=[^]*?</\\1>)`, 'gi'), left: ' ' },
+  { pattern: /<\/[a-z][\w-]*>/gi, left: ' ' },
+  // A code block's language.
+  { pattern: /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:`{3,}|~{3,})[^`\n]*$/gm, left: ' ' },
+  // A link's definition, target and one-word reference.
+  { pattern: new RegExp(`^[ \\t>]*\\[(?!\\^)[^\\]\\n]+\\]:[ \\t]*(?:<[^<>\\n]*>|\\S+)(?:\\s+${title})?[ \\t]*$`, 'gm'), left: ' ' },
+  { pattern: new RegExp(`(?<=\\])\\(\\s*${target}(?:\\s*\\)|(?=\\s+${title}\\s*\\)))`, 'g'), left: joiner },
+  { pattern: /(?<=\])\[[^\]\s]*\]/g, left: joiner },
+  // A footnote or callout.
+  { pattern: /\[[\^!][^\]\s]+\]/g, left: ' ' },
+  // A task's box and a list's number.
+  { pattern: /(?<=^[ \t>]*(?:[-*+]|\d+[.)])[ \t]+)\[x\]/gim, left: ' ' },
+  { pattern: /^[ \t>#/*+-]*\d{1,9}[.)](?=[ \t])/gm, left: ' ' },
 ];
 
-function main([mirror, ...kit]) {
+// What it sets aside that may itself be prose, so is also read in place.
+const prose = [
+  { pattern: /<!--[^]*?-->/g, left: ' ' },
+  { pattern: new RegExp(`(?<=\\]${joiner}+)\\s+${title}\\s*\\)`, 'g'), left: joiner }, // a link's title
+  { pattern: /(?<=\])\[[^\]\n]*\]/g, left: joiner }, // a link's reference
+];
+
+function main([mirror, ...places]) {
   if (!mirror || mirror.startsWith('-')) refuse(usage);
   if (!stat(mirror)?.isDirectory()) refuse(`${mirror} is not a folder`);
-  const mirrorTexts = readTexts(mirror, listFolder(mirror).map((file) => [path.join(mirror, file), file]));
-  const kitTexts = readKit(kit);
+  const mirrorFiles = readFiles(mirror, listFolder(mirror).map((name) => ({ name, from: path.join(mirror, name) })));
+  const kitFiles = places.length > 0 ? readPlaces(places) : readTracked(path.join(__dirname, '..'));
 
-  const runs = findRuns(kitTexts, mirrorTexts);
+  const runs = findRuns(kitFiles, mirrorFiles);
   if (runs.length === 0) {
-    console.log(`overlap: no shared runs in ${count(filesOf(kitTexts), 'Kit file')} and ${count(filesOf(mirrorTexts), 'mirror file')}`);
+    console.log(`overlap: no shared runs in ${count(kitFiles, 'Kit file')} and ${count(mirrorFiles, 'mirror file')}`);
     return;
   }
-  for (const { text, start, end, places } of runs) {
-    const words = text.words.slice(start, end);
-    console.error(`${placeOf(text, start)}: ${words.length} words shared with ${[...new Set(places)].join(', ')}`);
+  for (const { file, words, sources } of runs) {
+    console.error(`${locate(file, words[0])}: ${words.length} words shared with ${[...sources].join(', ')}`);
     console.error(`  ${words.map(({ word }) => word).join(' ')}`);
   }
   console.error(`overlap: ${count(runs, 'shared run')}`);
@@ -53,156 +75,157 @@ function count(things, name) {
   return `${things.length} ${name}${things.length === 1 ? '' : 's'}`;
 }
 
-function filesOf(texts) {
-  return [...new Set(texts.map(({ file }) => file))];
+function locate(file, { line }) {
+  return `${file.name}:${line}`;
 }
 
-function placeOf(text, index) {
-  return `${text.file}:${text.words[index].line}`;
+function findRuns(kitFiles, mirrorFiles) {
+  const phrases = new Map();
+  eachPhrase(kitFiles, (phrase, file, text, start) => {
+    if (!phrases.has(phrase)) phrases.set(phrase, []);
+    phrases.get(phrase).push({ file, text, start });
+  });
+
+  const found = new Map(kitFiles.map((file) => [file, new Map()]));
+  eachPhrase(mirrorFiles, (phrase, source, other, otherStart) => {
+    for (const { file, text, start } of phrases.get(phrase) ?? []) {
+      // Where the words before match too, this is part of a run already found.
+      if (sameWord(text[start - 1], other[otherStart - 1])) continue;
+      let length = shortest;
+      while (sameWord(text[start + length], other[otherStart + length])) length += 1;
+      const words = text.slice(start, start + length);
+      const key = words.map(({ offset }) => offset).join();
+      const runs = found.get(file);
+      if (!runs.has(key)) runs.set(key, { file, words, sources: new Set() });
+      runs.get(key).sources.add(locate(source, other[otherStart]));
+    }
+  });
+  return [...found.values()].flatMap((runs) => keepWhole([...runs.values()]));
 }
 
-function findRuns(kitTexts, mirrorTexts) {
-  const starts = new Map();
-  for (const text of kitTexts) {
-    eachPhrase(text, (phrase, start) => {
-      if (!starts.has(phrase)) starts.set(phrase, []);
-      starts.get(phrase).push({ text, start });
-    });
-  }
-
-  const found = new Map(kitTexts.map((text) => [text, []]));
-  for (const other of mirrorTexts) {
-    eachPhrase(other, (phrase, otherStart) => {
-      for (const { text, start } of starts.get(phrase) ?? []) {
-        // Where the words before match too, this is part of a run already found.
-        if (start > 0 && otherStart > 0 && same(text, start - 1, other, otherStart - 1)) continue;
-        let length = shortest;
-        while (same(text, start + length, other, otherStart + length)) length += 1;
-        found.get(text).push({ text, start, end: start + length, places: [placeOf(other, otherStart)] });
+function eachPhrase(files, visit) {
+  for (const file of files) {
+    for (const text of file.texts) {
+      for (let start = 0; start + shortest <= text.length; start += 1) {
+        visit(text.slice(start, start + shortest).map(({ word }) => word).join(' '), file, text, start);
       }
-    });
+    }
   }
-  return [...found.values()].flatMap(keepWhole);
 }
 
-function same(text, index, other, otherIndex) {
-  const word = text.words[index]?.word;
-  return word !== undefined && word === other.words[otherIndex]?.word;
+function sameWord(one, other) {
+  return one !== undefined && one.word === other?.word;
 }
 
-// Merges the places of equal runs, and drops a run that lies within another.
+// Drops a run all of whose words are in a longer one.
 function keepWhole(runs) {
   const kept = [];
-  for (const run of runs.sort((a, b) => a.start - b.start || b.end - a.end)) {
-    const last = kept.at(-1);
-    if (last && last.start === run.start && last.end === run.end) last.places.push(...run.places);
-    else if (!last || run.end > last.end) kept.push(run);
+  for (const run of runs.sort((a, b) => b.words.length - a.words.length)) {
+    if (kept.some(({ offsets }) => run.words.every(({ offset }) => offsets.has(offset)))) continue;
+    kept.push({ ...run, offsets: new Set(run.words.map(({ offset }) => offset)) });
   }
-  return kept;
+  return kept.sort((a, b) => a.words[0].offset - b.words[0].offset);
 }
 
-function eachPhrase({ words }, visit) {
-  for (let start = 0; start + shortest <= words.length; start += 1) {
-    visit(words.slice(start, start + shortest).map(({ word }) => word).join(' '), start);
-  }
+// Deleted files and links are left out. In a merge conflict Git lists a file
+// more than once.
+function readTracked(repo) {
+  const run = spawnSync('git', ['ls-files', '-z'], { cwd: repo, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  if (run.error) refuse(`cannot run git: ${run.error.message}`);
+  if (run.status !== 0) refuse(`${repo} is not in a Git repo, or Git cannot read it: ${run.stderr.trim()}`);
+  const files = [...new Set(run.stdout.split('\0').filter(Boolean))]
+    .map((name) => ({ name, from: path.join(repo, name) }))
+    .filter(({ from }) => fs.lstatSync(from, { throwIfNoEntry: false })?.isFile());
+  return readFiles(repo, files);
 }
 
-// Tracked files deleted from disk, and links, are left out.
-function readKit(places) {
-  if (places.length === 0) {
-    const repo = path.join(__dirname, '..');
-    const tracked = listTracked(repo).filter((file) =>
-      fs.lstatSync(path.join(repo, file), { throwIfNoEntry: false })?.isFile(),
-    );
-    return readTexts(repo, tracked.map((file) => [path.join(repo, file), file]));
-  }
-  // Each file once, also when one place lies within another.
-  const texts = new Map();
+// Each file once, also when one place lies within another.
+function readPlaces(places) {
+  const files = new Map();
   for (const place of places) {
     const found = stat(place);
     if (!found) refuse(`${place} does not exist`);
-    const files = found.isDirectory() ? listFolder(place).map((file) => path.join(place, file)) : [place];
-    const read = readTexts(place, files.map((file) => [file, file]));
-    for (const file of files) {
-      const key = fs.realpathSync(file);
-      if (!texts.has(key)) texts.set(key, read.filter((text) => text.file === file));
+    const names = found.isDirectory() ? listFolder(place).map((name) => path.join(place, name)) : [place];
+    for (const file of readFiles(place, names.map((name) => ({ name, from: name })))) {
+      const real = fs.realpathSync(file.name);
+      if (!files.has(real)) files.set(real, file);
     }
   }
-  return [...texts.values()].flat();
-}
-
-// The texts of files, each given as where it is and how it is named. Comparing
-// nothing would look like finding nothing, so it is refused.
-function readTexts(place, files) {
-  const texts = files.flatMap(([from, file]) => readText(from, file));
-  if (texts.every(({ words }) => words.length === 0)) refuse(`${place} has no text to compare`);
-  return texts;
-}
-
-// A file's words, without case, punctuation and marks. Asides, such as a link's
-// target, are parted from the words around them, so that neither hides a match
-// in the other. A file that is not text has none.
-function readText(from, file) {
-  const source = fs.readFileSync(from, 'utf8');
-  if (source.includes('\0')) return [];
-  const parts = [{ text: source.replace(/\r\n?/g, '\n'), line: 1 }];
-  for (const pattern of asidePatterns) {
-    for (const part of [...parts]) {
-      for (const match of part.text.matchAll(pattern)) {
-        parts.push({ text: match[0], line: part.line + lineAt(part.text, match.index) - 1 });
-      }
-      part.text = part.text.replace(pattern, blank);
-    }
-  }
-  return parts.map((part) => ({ file, words: readWords(part) }));
-}
-
-function readWords({ text, line }) {
-  return plain(text)
-    .split('\n')
-    .flatMap((lineText, index) =>
-      (lineText.match(/[\p{L}\p{N}\p{M}]+/gu) ?? []).map((word) => ({ word, line: line + index })),
-    );
-}
-
-// Keeps line breaks, so that line numbers still hold.
-function plain(text) {
-  return text
-    .replace(/^(?:[ \t]|>)*\d{1,3}[.)](?=[ \t])/gm, blank) // a list's number
-    .replace(/&(?:#39|#x27|apos|[lr]squo);/gi, "'")
-    .replace(/&(?:\w+|#\d+|#x[\da-f]+);/gi, ' ')
-    .replace(/\\[nrt]/g, ' ') // a line break written in code
-    .normalize('NFKC')
-    .toLowerCase()
-    .replace(/[\u00ad\u200b-\u200d\u2060\ufeff]/g, '') // invisible
-    .replace(/(?<=\p{L})[*`~]+(?=\p{L})/gu, '') // a mark within a word
-    .replace(/(?<=[\p{L}\p{N}])['‘’ʼ](?=\p{L})/gu, ''); // an apostrophe
-}
-
-function lineAt(text, offset) {
-  return text.slice(0, offset).split('\n').length;
-}
-
-function blank(text) {
-  return text.replace(/[^\n]/g, ' ');
+  return [...files.values()];
 }
 
 // Every file in a folder but Git's own. Links are not followed.
 function listFolder(folder, inside = '') {
   const entries = fs.readdirSync(path.join(folder, inside), { withFileTypes: true });
   return entries.sort((a, b) => (a.name < b.name ? -1 : 1)).flatMap((entry) => {
-    const file = path.join(inside, entry.name);
+    const name = path.join(inside, entry.name);
     if (entry.name === '.git') return [];
-    if (entry.isDirectory()) return listFolder(folder, file);
-    return entry.isFile() ? [file] : [];
+    if (entry.isDirectory()) return listFolder(folder, name);
+    return entry.isFile() ? [name] : [];
   });
 }
 
-function listTracked(repo) {
-  const run = spawnSync('git', ['ls-files', '-z'], { cwd: repo, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  if (run.error) refuse(`cannot run git: ${run.error.message}`);
-  if (run.status !== 0) refuse(`${repo} is not in a Git repo, or Git cannot read it: ${run.stderr.trim()}`);
-  return run.stdout.split('\0').filter(Boolean);
+// The files that are text, each with its texts as lists of words. Comparing
+// nothing would look like finding nothing, so it is refused.
+function readFiles(place, files) {
+  const read = files.flatMap(({ name, from }) => {
+    const source = fs.readFileSync(from, 'utf8');
+    return source.includes('\0') ? [] : { name, texts: readTexts(source) };
+  });
+  if (read.every(({ texts }) => texts.length === 0)) refuse(`${place} has no text to compare`);
+  return read;
+}
+
+// A file is read without marks, then also without the prose set aside among its
+// words, so that neither hides a match in the other.
+function readTexts(source) {
+  const unmarked = setAside({ text: source, offset: 0 }, marks);
+  const apart = unmarked.flatMap((part) => setAside(part, prose));
+  // The first part of each is the file; the rest are what was set aside.
+  const parts = apart[0].text === unmarked[0].text ? apart : [unmarked[0], ...apart];
+  const lineAt = findLines(source);
+  return parts.map((part) => readWords(part, lineAt)).filter((words) => words.length > 0);
+}
+
+// Takes the patterns out of a part, keeping the rest where it was: what is left
+// is as long, and has the same lines.
+function setAside(part, patterns) {
+  const asides = [];
+  let { text } = part;
+  for (const { pattern, left } of patterns) {
+    for (const match of text.matchAll(pattern)) asides.push({ text: match[0], offset: part.offset + match.index });
+    text = text.replace(pattern, (aside) => aside.replace(/[^\r\n]/g, left));
+  }
+  return [{ text, offset: part.offset }, ...asides];
+}
+
+function readWords({ text, offset }, lineAt) {
+  const pad = (long, short) => short.padEnd(long.length, joiner);
+  const plain = text
+    .replace(/&(?:#39|#x27|#821[67]|#x201[89]|apos|[lr]squo);/gi, (entity) => pad(entity, "'"))
+    .replace(/&(?:\w+|#\d+|#x[\da-f]+);/gi, (entity) => ' '.repeat(entity.length))
+    .replace(/\\[nrt]/g, '  ') // a line break written in code
+    .replace(/_+(?=['‘’ʼ＇])/g, (mark) => pad(mark, '')) // emphasis before an apostrophe
+    .replace(/\]\[/g, '  ');
+  return [...plain.matchAll(wordPattern)].map((match) => ({
+    word: match[0].normalize('NFKC').toLowerCase().replace(notLetters, ''),
+    offset: offset + match.index,
+    line: lineAt(offset + match.index),
+  }));
+}
+
+function findLines(source) {
+  const breaks = [...source.matchAll(/\r\n?|\n/g)].map(({ index }) => index);
+  return (offset) => {
+    let low = 0;
+    let high = breaks.length;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (breaks[middle] < offset) low = middle + 1;
+      else high = middle;
+    }
+    return low + 1;
+  };
 }
 
 function stat(place) {

@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
-const { makeFolder, makeRepo, runFile, runScript } = require('./fixture.js');
+const { git, makeFolder, makeRepo, runFile, runScript } = require('./fixture.js');
 
 // Every text here is invented for these tests.
 const eight = 'seven grey otters carried lanterns across the marsh';
@@ -114,6 +114,12 @@ const disguises = {
   'a tilde code block': 'seven grey otters\n\n~~~ bash\ncarried lanterns across\n~~~\n\nthe marsh',
   'a comment': 'seven grey otters <!-- as told -->\ncarried lanterns across the marsh',
   tags: 'seven <b>grey</b> otters<br>carried <a href="far.md">lanterns</a> across the marsh',
+  'a tag with a bare attribute': 'seven grey otters\n<details open>\ncarried lanterns across the marsh\n</details>',
+  'tags of their own': 'seven grey otters\n<rule>\ncarried lanterns\n</rule>\nacross the marsh',
+  'marks by a letter': 'seven grey [otter](far.md)s carried **l**anterns a[cro][far]ss the marsh',
+  'a nested link target': 'seven [grey otters](far_(a_(b)).md "A \\"far\\" place") carried lanterns across the marsh',
+  'a long link definition': 'seven grey otters\n\n[p]: <a far place.md>\n  "A far place"\n\ncarried lanterns across the marsh',
+  'nested and large numbers': 'seven grey\n- 1. otters carried\n1000. lanterns\n\n# 2. across the marsh',
   'a backslash': 'seven grey otters carried lanterns\\\nacross the marsh\\!',
   entities: 'seven&nbsp;grey otters &mdash; carried lanterns &#8212; across the marsh',
   'code comments': '# seven grey otters\n# carried lanterns\n// across\n * the marsh',
@@ -137,7 +143,11 @@ for (const [name, disguised] of Object.entries(disguises)) {
 for (const [name, written] of Object.entries({
   "'": "the otter's lantern didn't reach us all again",
   '’': 'the otter’s lantern didn’t reach us all again',
-  'entities': 'the otter&#39;s lantern didn&rsquo;t reach us all again',
+  entities: 'the otter&#39;s lantern didn&rsquo;t reach us all again',
+  'numbered entities': 'the otter&#8217;s lantern didn&#x2019;t reach us all again',
+  "' after code": "the `otter`'s lantern didn't reach us all again",
+  "' after emphasis": "the **otter**'s lantern _didn_'t reach us all again",
+  "' after a link": "the [otter](far.md)'s lantern didn't reach us all again",
   nothing: 'the otters lantern didnt reach us all again',
 })) {
   test(`an apostrophe written as ${name} does not hide a match, nor part a word`, (t) => {
@@ -147,7 +157,7 @@ for (const [name, written] of Object.entries({
 }
 
 test('seven words are not made eight by the marks around them', (t) => {
-  const marked = '1. seven **grey** [otters](far.md "Far")\n2. [x] carried `lanterns`<br>across[^1] the';
+  const marked = '1. seven **grey** [otters](far.md)\n2. [x] carried `lanterns`<br>across[^1] the';
   const run = compare(t, `${marked}\n`, `${marked}\n`);
   assert.equal(run.status, 0, run.output);
 });
@@ -162,6 +172,23 @@ for (const [name, text] of Object.entries({
     assert.equal(compare(t, `${text}\n`, `${eight}\n`).status, 1);
   });
 }
+
+for (const [name, text] of Object.entries({
+  'a second bracket': 'run [seven grey otters][carried lanterns across the marsh]',
+  'a link title': 'otters [carry](far.md "lanterns across the wide marsh") gladly',
+  'a comment': 'seven grey <!-- otters carried --> lanterns across the marsh',
+})) {
+  test(`the same text is reported on both sides, through ${name}`, (t) => {
+    const run = compare(t, `${text}\n`, `${text}\n`);
+    assert.match(run.output, /^kit\.md:1: [89] words .*\n.*\noverlap: 1 shared run\n$/);
+  });
+}
+
+test('a run is reported beside the run in a comment within it', (t) => {
+  const aside = 'nine pale herons hid their keys beneath stones';
+  const run = compare(t, `seven grey otters <!-- ${aside} --> carried lanterns across the marsh\n`, `${eight}\n\nThen ${aside}\n`);
+  assert.match(run.output, /overlap: 2 shared runs\n$/);
+});
 
 for (const placeholder of ['<a lantern>', '<summary> lantern']) {
   test(`${placeholder} is words, not a tag`, (t) => {
@@ -186,6 +213,24 @@ test('all tracked text in the repo is compared by default', (t) => {
     run.output,
     `skills/a/SKILL.md:1: 8 words shared with their.md:1\n  ${eight}\noverlap: 1 shared run\n`,
   );
+});
+
+test('a file in a merge conflict is compared once', (t) => {
+  const repo = makeRepo(t, { 'scripts/overlap': fs.readFileSync(path.join(__dirname, '../overlap'), 'utf8'), 'kit.md': `${eight}\n` });
+  const asUser = ['-c', 'user.name=a', '-c', 'user.email=a@example.com'];
+  const commit = (text) => {
+    fs.writeFileSync(path.join(repo, 'kit.md'), text);
+    git(repo, ...asUser, 'commit', '-qam', 'change');
+  };
+  commit(`${eight}\n`);
+  git(repo, 'checkout', '-qb', 'other');
+  commit(`${eight} one\n`);
+  git(repo, 'checkout', '-q', '-');
+  commit(`${eight} two\n`);
+  assert.throws(() => git(repo, ...asUser, 'merge', '-q', 'other'));
+  fs.writeFileSync(path.join(repo, 'kit.md'), `${eight}\n`);
+  const run = runFile(path.join(repo, 'scripts/overlap'), makeFolder(t, { 'their.md': `${eight}\n` }));
+  assert.match(run.output, /overlap: 1 shared run\n$/);
 });
 
 test('a folder is compared whole, tracked or not, and each file once', (t) => {
