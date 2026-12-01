@@ -51,16 +51,18 @@ function runArm(arm) {
     spent += plan.costPerRun ?? 0.1;
     const passed = number <= (plan.passes?.[arm] ?? (arm === 'with' ? 3 : 0));
     const picked = number <= (plan.picked ?? 3);
-    const error = number <= (plan.errors?.[arm] ?? 0) ? 'API error' : null;
+    const failed = number <= (plan.errors?.[arm] ?? 0);
+    const capped = number <= (plan.capped?.[arm] ?? 0);
     const compared = values['--ablation'] === 'with-without';
-    const check = { name: 'fired', passed: picked, explanation: 'Skill called', scored: !compared, withOnly: compared };
+    const fired = { name: 'fired', passed: picked, explanation: 'Skill called', scored: !compared, withOnly: compared };
     runs.push({
-      passed: !error && passed && (picked || compared),
-      error,
+      passed: !failed && passed && (picked || compared),
+      error: failed ? 'API error' : capped ? 'reached the turn cap' : null,
       skippedPaidGraders: plan.skipped ?? false,
       ...(plan.aborted && { aborted: { reason: 'stopped' } }),
-      graders: [
-        ...(arm === 'with' ? [check] : []),
+      // A run that ended on an API error is not graded; one that was cut short is.
+      graders: failed ? [] : [
+        ...(arm === 'with' ? [fired] : []),
         { name: 'reply', passed, explanation: passed ? 'judge votes: PASS' : 'judge votes: FAIL', scored: true },
       ],
     });
@@ -78,9 +80,9 @@ function list(folder, inside) {
 }
 
 // The real one takes the words after --allow-tools, up to the next option, as tools.
-function readArgs([plugin, evaluate, plugged, ...rest]) {
-  if (plugin !== 'plugin' || evaluate !== 'eval') throw new Error(`unexpected: ${plugin} ${evaluate}`);
-  const read = { values: {}, flags: [], target: plugged };
+function readArgs([group, command, target, ...rest]) {
+  if (group !== 'plugin' || command !== 'eval') throw new Error(`unexpected: ${group} ${command}`);
+  const read = { values: {}, flags: [], target };
   const alone = ['--no-publish', '--scaffold', '--trust-plugin'];
   while (rest.length > 0) {
     const name = rest.shift();

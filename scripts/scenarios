@@ -10,7 +10,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const usage = 'usage: scripts/scenarios <skill> [--also <skill>/<case>]... [--model <model>] [--max-cost <dollars>]';
+const usage = 'usage: scripts/scenarios <skill> [--also <skill>/<case>]... [--max-cost <dollars>]';
 const help = `${usage}
 
 Runs the Scenarios in scenarios/<skill>/ three times each, and prints one dated
@@ -19,13 +19,15 @@ Kit; near misses, commands and the cases of other skills in one. A near miss is
 a case with a grader that forbids the skill (tool: Skill, max: 0).
 
   --also <skill>/<case>  also run this case of another skill; may be repeated
-  --model <model>        run and judge on this model (default: your normal one,
-                         from ANTHROPIC_MODEL or Claude Code's settings)
   --max-cost <dollars>   stop at this estimated cost (default: 10). A run already
                          started is finished, so the cost can go over by one run
 
+Runs and judges use your normal model: ANTHROPIC_MODEL, else the one in Claude
+Code's settings. Effort is not set.
+
 Exit status: 0 when every run with the Kit passed, 1 when one did not, 2 when
-there is no result. Whether two of three is enough is for the release bar.
+there is no result. Whether two of three is enough is for the release bar. A run
+cut short by its turns or time is a result if it was judged.
 
 A case is a folder with prompt.md, graders/*.md and, where files are needed,
 case.yaml with context.scaffold_script. Files from context.add_dirs are not put
@@ -47,6 +49,9 @@ const runsPerArm = 3;
 const defaultCeiling = 10;
 const smallestAmount = 0.0001;
 
+const [notPassed, noResult] = [1, 2]; // exit statuses
+const ceilingReached = 'ceiling reached';
+
 // What the runner lets a case have by itself, and what this script may add.
 const givenTools = [
   'Read', 'Glob', 'Grep', 'NotebookRead', 'Skill', 'AskUserQuestion', 'Agent',
@@ -60,32 +65,37 @@ const repo = path.join(__dirname, '..');
 
 function main(args) {
   const options = readOptions(args);
-  const commit = readCommit();
-  const model = options.model ?? normalModel();
-
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-scenarios-'));
+  const copies = path.join(folder, 'copies');
   const plugin = path.join(folder, 'plugin');
   const results = path.join(folder, 'results');
   process.on('exit', () => {
-    fs.rmSync(plugin, { recursive: true, force: true });
+    for (const thrownAway of [copies, plugin]) fs.rmSync(thrownAway, { recursive: true, force: true });
     if (!fs.existsSync(results)) fs.rmdirSync(folder);
   });
   process.on('SIGINT', () => {}); // the runner stops, and this then cleans up
-  makePlugin(plugin);
 
+  const commit = readCommit(copyKit(copies));
+  const model = normalModel();
   // Every case is read before the first call, so that none is refused half way.
-  const scenarios = readScenarios(plugin, options);
+  const scenarios = readScenarios(copies, options);
+
   let spent = 0;
   let status = 0;
   for (const scenario of scenarios) {
     const label = `${scenario.skill}/${scenario.name}`;
     const left = options.ceiling - spent;
-    const output = path.join(results, scenario.skill, scenario.name);
-    const { result, fault } = left < smallestAmount ? { fault: ceilingFault(options) } : runScenario(plugin, scenario, { model, left, output, options });
+    let result;
+    let fault = ceilingReached;
+    if (left >= smallestAmount) {
+      makePlugin(plugin, copies, scenario);
+      ({ result, fault } = runScenario(plugin, scenario, { model, left, output: path.join(results, scenario.skill, scenario.name) }));
+    }
     spent += result?.costUsd ?? 0;
     if (fault) {
-      console.error(`scenarios: ${label}: ${fault}`);
-      status = 2;
+      const amount = `$${options.ceiling.toFixed(2)}`;
+      console.error(`scenarios: ${label}: ${fault === ceilingReached ? `stopped at the ceiling of ${amount}; pass --max-cost to raise it` : fault}`);
+      status = noResult;
       break;
     }
     const outcomes = readOutcomes(scenario, result);
@@ -94,7 +104,9 @@ function main(args) {
     }
     for (const { details } of outcomes) for (const detail of details) console.error(`  ${detail}`);
     status = Math.max(status, ...outcomes.map((outcome) => outcome.status));
-    if (outcomes.some((outcome) => outcome.status === 2)) console.error('scenarios: some runs were not completed, so these are not results');
+    if (outcomes.some((outcome) => outcome.status === noResult)) {
+      console.error('scenarios: some runs were not completed, so these are not results');
+    }
   }
 
   console.log(`\nSkills appear as ${pluginName}:<name> in a run, and the user's other personal skills are absent.`);
@@ -114,14 +126,11 @@ function readOptions(args) {
     const name = rest.shift();
     if (/^--allow(ed)?-tools/i.test(name)) refuse(`${name}: tools are granted by a case only, and never Bash`);
     else if (name === '--also') options.also.push(readPlace(rest.shift()));
-    else if (name === '--model') options.model = rest.shift();
     else if (name === '--max-cost') options.ceiling = readAmount(rest.shift());
     else if (options.skill === undefined) options.skill = name;
     else refuse(usage);
   }
-  const { skill, model } = options;
-  if (!skill || !namePattern.test(skill)) refuse(usage);
-  if ('model' in options && (!model || model.startsWith('-'))) refuse(usage);
+  if (!options.skill || !namePattern.test(options.skill)) refuse(usage);
   return options;
 }
 
@@ -138,41 +147,57 @@ function readAmount(text = '') {
   return amount >= smallestAmount ? amount : refuse('--max-cost needs an amount in dollars, such as 20');
 }
 
-// The commit the results are for, and whether they are for more than it.
-function readCommit() {
+// The commit the results are for, and whether all that was copied is in it:
+// also what is ignored, and what links lead to.
+function readCommit(linked) {
   const commit = git('rev-parse', '--short=7', 'HEAD') || refuse('the repo has no commit to report');
-  return git('status', '--porcelain', '--', 'skills', 'scenarios') ? `${commit} with uncommitted changes` : commit;
+  const root = fs.realpathSync(repo);
+  const places = ['skills', 'scenarios', ...linked.map((file) => path.relative(root, file))];
+  const isOutside = places.some((place) => place.startsWith('..') || path.isAbsolute(place));
+  const listed = ['status', '--porcelain', '--untracked-files=all', '--ignored', '--', ...places];
+  const changes = isOutside || (git('--literal-pathspecs', ...listed) ?? refuse('Git cannot read the repo'));
+  return changes ? `${commit} with uncommitted changes` : commit;
 }
 
 // Runs do not read the user's settings, so the model is named in each call.
 function normalModel() {
   const folder = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
-  return process.env.ANTHROPIC_MODEL
-    || readJson(path.join(folder, 'settings.json'))?.model
-    || refuse('no model: pass --model, or set one in Claude Code');
+  const set = readJson(path.join(folder, 'settings.json'))?.model;
+  const model = process.env.ANTHROPIC_MODEL || (typeof set === 'string' && set);
+  return model || refuse('no model: set one in Claude Code, or in ANTHROPIC_MODEL');
+}
+
+// All calls work from one copy, so that an edit meanwhile changes nothing.
+// Returns what links led to.
+function copyKit(copies) {
+  return ['skills', 'scenarios'].flatMap((name) => {
+    if (!fs.existsSync(path.join(repo, name))) refuse(`the repo has no ${name} folder`);
+    return copy(path.join(repo, name), path.join(copies, name));
+  });
 }
 
 // Links are followed: every case fails in a plugin that holds one.
-function makePlugin(plugin) {
-  fs.mkdirSync(path.join(plugin, '.claude-plugin'), { recursive: true });
-  fs.writeFileSync(path.join(plugin, '.claude-plugin', 'plugin.json'), `${JSON.stringify({ name: pluginName })}\n`);
-  for (const name of ['skills', 'scenarios']) {
-    if (!fs.existsSync(path.join(repo, name))) refuse(`the repo has no ${name} folder`);
-    copy(path.join(repo, name), path.join(plugin, name));
-  }
-}
-
 function copy(from, to) {
+  const linked = fs.lstatSync(from).isSymbolicLink() ? [fs.realpathSync(from)] : [];
   if (!fs.statSync(from).isDirectory()) {
     fs.copyFileSync(from, to);
-    return;
+    return linked;
   }
   fs.mkdirSync(to, { recursive: true });
-  for (const name of fs.readdirSync(from)) copy(path.join(from, name), path.join(to, name));
+  return [...linked, ...fs.readdirSync(from).flatMap((name) => copy(path.join(from, name), path.join(to, name)))];
+}
+
+// The plugin holds one case only: the runner picks cases by the name they give
+// themselves, so another, not read here, could run in its place.
+function makePlugin(plugin, copies, { skill, name }) {
+  fs.rmSync(plugin, { recursive: true, force: true });
+  fs.mkdirSync(path.join(plugin, '.claude-plugin'), { recursive: true });
+  fs.writeFileSync(path.join(plugin, '.claude-plugin', 'plugin.json'), `${JSON.stringify({ name: pluginName })}\n`);
+  for (const place of ['skills', `scenarios/${skill}/${name}`]) copy(path.join(copies, place), path.join(plugin, place));
 }
 
 // Each case in a call of its own, since a grant is for every case in a call.
-function runScenario(plugin, { skill, name, compared, grants }, { model, left, output, options }) {
+function runScenario(plugin, { skill, name, compared, grants }, { model, left, output }) {
   const run = spawnSync('claude', [
     'plugin', 'eval', plugin,
     '--eval-dir', `scenarios/${skill}`, '--case', name,
@@ -184,7 +209,7 @@ function runScenario(plugin, { skill, name, compared, grants }, { model, left, o
     '--output-dir', output,
     ...(grants.length > 0 ? ['--allow-tools', ...grants] : []),
   ], { stdio: ['ignore', 2, 2] });
-  if (run.error) refuse(`cannot run claude: ${run.error.message}`);
+  if (run.error) return { fault: `cannot run claude: ${run.error.message}` };
 
   const result = readJson(path.join(output, 'aggregate-result.json'));
   return { result, fault: findFault(result) };
@@ -193,58 +218,55 @@ function runScenario(plugin, { skill, name, compared, grants }, { model, left, o
   function findFault(result) {
     if (!result) return `claude plugin eval gave no result (exit ${run.status ?? run.signal})`;
     if (!result.suite?.plugins?.some((loaded) => loaded.name === pluginName)) return 'the Kit did not load as a plugin, so nothing was tested';
-    if (result.partialReason === 'cost_ceiling') return ceilingFault(options);
+    if (result.partialReason === 'cost_ceiling') return ceilingReached;
     if (result.partial) return `claude plugin eval stopped early (${result.partialReason})`;
     if (result.cases?.length !== 1 || result.cases[0].dir !== `scenarios/${skill}/${name}`) return 'claude plugin eval did not run this case';
     return undefined;
   }
 }
 
-function ceilingFault({ ceiling }) {
-  return `stopped at the ceiling of $${ceiling.toFixed(2)}; pass --max-cost to raise it`;
-}
-
-function readScenarios(plugin, { skill, also }) {
+function readScenarios(copies, { skill, also }) {
   const folder = `scenarios/${skill}`;
-  requireFile(plugin, `skills/${skill}/SKILL.md`);
-  requireFile(plugin, folder);
-  const names = fs.readdirSync(path.join(plugin, folder), { withFileTypes: true })
+  requirePlace(copies, `skills/${skill}/SKILL.md`);
+  requirePlace(copies, folder);
+  const names = fs.readdirSync(path.join(copies, folder), { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
     .sort();
   if (names.length === 0) refuse(`${folder} has no cases`);
-  for (const other of also) {
-    if (other.skill === skill) refuse(`${other.skill}/${other.name} is run already`);
+  for (const [index, other] of also.entries()) {
+    const isRepeated = also.slice(0, index).some((earlier) => earlier.skill === other.skill && earlier.name === other.name);
+    if (other.skill === skill || isRepeated) refuse(`${other.skill}/${other.name} is run already`);
   }
   return [
-    ...names.map((name) => readScenario(plugin, skill, name)),
+    ...names.map((name) => readScenario(copies, skill, name)),
     // A neighbor is rerun to see what is picked, which one arm shows.
-    ...also.map((other) => ({ ...readScenario(plugin, other.skill, other.name), compared: false })),
+    ...also.map((other) => ({ ...readScenario(copies, other.skill, other.name), compared: false })),
   ];
 }
 
-function readScenario(plugin, skill, name) {
+function readScenario(copies, skill, name) {
   const place = `scenarios/${skill}/${name}`;
-  const isCommand = readFrontmatter(plugin, `skills/${skill}/SKILL.md`).get('disable-model-invocation') === 'true';
-  requireFile(plugin, place);
+  const isCommand = readFrontmatter(copies, `skills/${skill}/SKILL.md`).get('disable-model-invocation') === 'true';
+  requirePlace(copies, place);
   if (!namePattern.test(name)) refuse(`${place}: a case's name is lowercase letters, digits and hyphens`);
-  checkCase(plugin, `${place}/case.yaml`, name);
-  const grants = readGrants(plugin, `${place}/prompt.md`, name);
-  const checks = readSkillChecks(plugin, `${place}/graders`, skill);
+  checkCase(copies, `${place}/case.yaml`, name);
+  const grants = readGrants(copies, `${place}/prompt.md`, name);
+  const graders = readPickGraders(copies, `${place}/graders`, skill);
   return {
     skill,
     name,
     grants,
-    compared: !isCommand && !checks.some(({ forbids }) => forbids),
-    pickChecks: checks.filter(({ forbids }) => !forbids).map((check) => check.name),
+    compared: !isCommand && !graders.some(({ forbids }) => forbids),
+    pickGraders: graders.filter(({ forbids, isOwn }) => isOwn && !forbids).map((grader) => grader.name),
   };
 }
 
 // What a case may hold beside its prompt. Tools and graders have their own
 // files, so that a request for tools cannot hide here.
-function checkCase(plugin, file, name) {
-  if (!fs.existsSync(path.join(plugin, file))) return;
-  const keys = readKeys(file, fs.readFileSync(path.join(plugin, file), 'utf8'), 1);
+function checkCase(copies, file, name) {
+  if (!fs.existsSync(path.join(copies, file))) return;
+  const keys = readKeys(file, fs.readFileSync(path.join(copies, file), 'utf8'), 1);
   for (const key of keys.keys()) {
     if (!caseKeys.includes(key)) refuse(`${file}: "${key}" is not allowed here`);
   }
@@ -253,13 +275,13 @@ function checkCase(plugin, file, name) {
 
 // The runner finds a case by the name it gives itself.
 function checkName(file, keys, name) {
-  const given = keys.get('name') ?? name;
-  if (given !== name) refuse(`${file}: name is "${given}", but the folder is "${name}"`);
+  const given = readValue(file, keys, 'name');
+  if (keys.has('name') && given !== name) refuse(`${file}: name is "${given}", but the folder is "${name}"`);
 }
 
 // The tools a case asks for that the runner would not give by itself.
-function readGrants(plugin, file, name) {
-  const keys = readFrontmatter(plugin, file);
+function readGrants(copies, file, name) {
+  const keys = readFrontmatter(copies, file);
   checkName(file, keys, name);
   if (keys.has('plugins')) refuse(`${file}: "plugins" is not allowed here`);
   const tools = readList(keys.get('allowed_tools') ?? '') ?? refuse(`${file}: allowed_tools is not a plain list`);
@@ -269,16 +291,17 @@ function readGrants(plugin, file, name) {
   return grantableTools.filter((tool) => tools.includes(tool));
 }
 
-// The graders that look at whether this skill is picked.
-function readSkillChecks(plugin, folder, skill) {
-  requireFile(plugin, folder);
+// The graders that look at whether this skill is picked, or any skill.
+function readPickGraders(copies, folder, skill) {
+  requirePlace(copies, folder);
   const input = JSON.stringify({ skill: `${pluginName}:${skill}` });
-  return fs.readdirSync(path.join(plugin, folder)).filter((file) => file.endsWith('.md')).flatMap((file) => {
-    const keys = readFrontmatter(plugin, `${folder}/${file}`);
-    if (keys.get('type') !== 'tool_used' || keys.get('tool') !== 'Skill') return [];
-    const pattern = readPattern(keys.get('input_match') ?? '') ?? refuse(`${folder}/${file}: input_match is not a pattern`);
+  return fs.readdirSync(path.join(copies, folder)).filter((file) => file.endsWith('.md')).flatMap((file) => {
+    const keys = readFrontmatter(copies, `${folder}/${file}`);
+    const [type, tool, match, max] = ['type', 'tool', 'input_match', 'max'].map((key) => readValue(`${folder}/${file}`, keys, key));
+    if (type !== 'tool_used' || tool !== 'Skill') return [];
+    const pattern = readPattern(match) ?? refuse(`${folder}/${file}: input_match is not a pattern`);
     if (!pattern.test(input)) return [];
-    return { name: file.slice(0, -'.md'.length), forbids: keys.get('max') === '0' };
+    return { name: file.slice(0, -'.md'.length), forbids: max === '0', isOwn: match !== '' };
   });
 }
 
@@ -290,15 +313,17 @@ function readPattern(text) {
   }
 }
 
-function readFrontmatter(plugin, file) {
-  requireFile(plugin, file);
-  const text = fs.readFileSync(path.join(plugin, file), 'utf8');
-  const block = /^﻿?---[ \t]*\r?\n((?:[^]*?\n)?)---[ \t]*(?:\r?\n|$)/.exec(text) ?? refuse(`${file}: has no frontmatter`);
+function readFrontmatter(copies, file) {
+  requirePlace(copies, file);
+  const text = fs.readFileSync(path.join(copies, file), 'utf8');
+  const block = /^\ufeff?---[ \t]*\r?\n((?:[^]*?\n)?)---[ \t]*(?:\r?\n|$)/.exec(text) ?? refuse(`${file}: has no frontmatter`);
   return readKeys(file, block[1], 2);
 }
 
 // The keys at the left edge, each with its value and the lines that continue it.
 function readKeys(file, text, firstLine) {
+  // YAML may end a line at these, and so find a key within a comment.
+  if (/\r(?!\n)|[\x85\u2028\u2029]/.test(text)) refuse(`${file}: has a line break that is not read`);
   const keys = new Map();
   let current;
   for (const [index, line] of text.split(/\r?\n/).entries()) {
@@ -314,7 +339,14 @@ function readKeys(file, text, firstLine) {
       refuse(`${file}:${firstLine + index}: is not "key: value"`);
     }
   }
-  return new Map([...keys].map(([key, value]) => [key, unquote(value.trim())]));
+  return new Map([...keys].map(([key, value]) => [key, value.trim()]));
+}
+
+// One value, without its quotes.
+function readValue(file, keys, key) {
+  const value = keys.get(key) ?? '';
+  if (/^[>|&*!]|\n/.test(value)) refuse(`${file}: ${key} is not on one line`);
+  return unquote(value);
 }
 
 function withoutComment(text) {
@@ -344,41 +376,43 @@ function readList(value) {
 }
 
 // What each arm came to: the line to paste, what went wrong, and how bad it is.
-function readOutcomes({ compared, pickChecks }, { cases: [{ arms }] }) {
+function readOutcomes({ compared, pickGraders }, { cases: [{ arms }] }) {
   return (compared ? ['with', 'without'] : ['with']).map((arm) => {
-    const runs = arms?.[arm] ?? [];
-    const read = runs.map((run) => readRun(arm, run));
-    const count = (kind) => read.filter((run) => run[kind]).length;
+    const runs = (arms?.[arm] ?? []).map((run) => readRun(arm, run, pickGraders));
+    const count = (kind) => runs.filter((run) => run[kind]).length;
     const missing = Math.max(0, runsPerArm - runs.length);
     const parts = [`${arm} the Kit: ${count('passed')} of ${runsPerArm} passed`];
-    if (arm === 'with' && pickChecks.length > 0) {
-      const picked = runs.filter(({ graders }) => graders.some(({ name, passed }) => passed && pickChecks.includes(name)));
-      parts.push(`skill picked in ${picked.length}`);
-    }
-    if (count('error') > 0) parts.push(`${count('error')} ended in an error`);
+    if (arm === 'with' && pickGraders.length > 0) parts.push(`skill picked in ${count('picked')}`);
+    if (count('cutShort') > 0) parts.push(`${count('cutShort')} cut short`);
+    if (count('broken') > 0) parts.push(`${count('broken')} ended in an error`);
     if (missing > 0) parts.push(`${missing} not run`);
 
-    const isComplete = missing === 0 && count('error') === 0;
+    const isComplete = missing === 0 && count('broken') === 0;
     return {
       text: parts.join(', '),
-      details: read.flatMap(({ error, failures }, index) =>
-        (error ? [error] : failures).map((detail) => `${arm} the Kit, run ${index + 1}: ${detail}`)),
-      status: !isComplete ? 2 : arm === 'with' && count('passed') < runsPerArm ? 1 : 0,
+      details: runs.flatMap(({ details }, index) => details.map((detail) => `${arm} the Kit, run ${index + 1}: ${detail}`)),
+      status: !isComplete ? noResult : arm === 'with' && count('passed') < runsPerArm ? notPassed : 0,
     };
   });
 }
 
 // Where arms are compared, the runner leaves the pick out of the score of a run
 // with the Kit; here it has to pass as well. That runs without it fail is no
-// news.
-function readRun(arm, run) {
-  const aborted = run.aborted && `stopped: ${run.aborted.reason}`;
-  const error = run.error ?? aborted ?? (run.skippedPaidGraders ? 'not judged, for its cost' : undefined);
-  const failed = arm === 'with' ? run.graders.filter((grader) => !grader.passed) : [];
+// news. A run with an error may still have been judged, such as one that reached
+// its turns; one that was not judged says nothing about the skill.
+function readRun(arm, { error, aborted, skippedPaidGraders, passed, graders = [] }, pickGraders) {
+  const reason = error ?? (aborted && `stopped: ${aborted.reason}`) ?? (skippedPaidGraders ? 'not judged, for its cost' : undefined);
+  const broken = Boolean(aborted || skippedPaidGraders || graders.length === 0);
+  const failed = arm === 'with' ? graders.filter((grader) => !grader.passed) : [];
   return {
-    error,
-    passed: !error && run.passed && failed.length === 0,
-    failures: failed.map(({ name, explanation }) => `${name}: ${explanation}`),
+    broken,
+    cutShort: Boolean(reason) && !broken,
+    passed: !broken && passed && failed.length === 0,
+    picked: graders.some((grader) => grader.passed && pickGraders.includes(grader.name)),
+    details: [
+      ...(reason || broken ? [reason ?? 'not judged'] : []),
+      ...(broken ? [] : failed.map(({ name, explanation }) => `${name}: ${explanation}`)),
+    ],
   };
 }
 
@@ -390,16 +424,19 @@ function readJson(file) {
   }
 }
 
-function requireFile(plugin, file) {
-  if (!fs.existsSync(path.join(plugin, file))) refuse(`${file} does not exist`);
+function requirePlace(copies, file) {
+  if (!fs.existsSync(path.join(copies, file))) refuse(`${file} does not exist`);
 }
 
 function today() {
   return new Date().toLocaleDateString('sv'); // Sweden's is YYYY-MM-DD
 }
 
+// What Git prints, or nothing when it fails.
 function git(...args) {
-  return spawnSync('git', args, { cwd: repo, encoding: 'utf8' }).stdout.trim();
+  const run = spawnSync('git', args, { cwd: repo, encoding: 'utf8' });
+  if (run.error) refuse(`cannot run git: ${run.error.message}`);
+  return run.status === 0 ? run.stdout.trim() : undefined;
 }
 
 function refuse(message) {

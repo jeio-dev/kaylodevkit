@@ -24,7 +24,7 @@ function makeFolder(t, files) {
 }
 
 function git(folder, ...args) {
-  execFileSync('git', args, { cwd: folder, env, stdio: 'pipe' });
+  return execFileSync('git', args, { cwd: folder, env, stdio: 'pipe', encoding: 'utf8' }).trim();
 }
 
 // A Git repo with every file tracked, whatever the user's global ignores say.
