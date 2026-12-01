@@ -1,0 +1,222 @@
+#!/usr/bin/env node
+'use strict';
+
+// Reports every run of eight or more words that Kit text shares with the
+// mirror. Exits 1 when it finds any, or 2 when the two cannot be compared.
+// It judges nothing: whether a run is ordinary is the reviewer's call.
+
+const { spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const usage = 'usage: scripts/overlap <mirror folder> [Kit file or folder ...]   (default: all tracked text)';
+const shortest = 8;
+
+const paired = 'a|abbr|b|blockquote|code|del|details|div|em|h[1-6]|i|ins|kbd|li|mark|ol|p|pre|s|small|span|strong|sub|summary|sup|table|tbody|td|th|thead|tr|u|ul';
+const attributes = '(?:\\s+[\\w:-]+\\s*=\\s*(?:"[^"]*"|\'[^\']*\'|[^\\s"\'<>]+))*\\s*';
+
+// What Markdown puts between words without it being read with them.
+const asidePatterns = [
+  /<!--[\s\S]*?-->/g,
+  new RegExp(`<(?:br|hr|img)${attributes}/?>`, 'gi'),
+  new RegExp(`<(${paired})${attributes}>(?=[^]*?</\\1>)`, 'gi'), // unclosed, it is a placeholder
+  new RegExp(`</(?:${paired})>`, 'gi'),
+  /^[ \t>]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:`{3,}|~{3,})[^`\n]*$/gm, // a code block's language
+  /^[ \t>]*\[[^\]\n]+\]:[ \t]*\S+[ \t]*(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\))?[ \t]*$/gm, // a link's definition
+  /(?<=\])\([ \t]*(?:<[^<>\n]*>|(?:[^\s()<>]|\([^\s()]*\))+)(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?\s*\)/g, // a link's target
+  /(?<=\])\[[^\]\n]*\]/g, // a link's reference
+  /\[[\^!][^\]\s]+\]/g, // a footnote or callout
+  /(?<=^[ \t>]*(?:[-*+]|\d+[.)])[ \t]+)\[x\]/gim, // a task's box
+];
+
+function main([mirror, ...kit]) {
+  if (!mirror || mirror.startsWith('-')) refuse(usage);
+  if (!stat(mirror)?.isDirectory()) refuse(`${mirror} is not a folder`);
+  const mirrorTexts = readTexts(mirror, listFolder(mirror).map((file) => [path.join(mirror, file), file]));
+  const kitTexts = readKit(kit);
+
+  const runs = findRuns(kitTexts, mirrorTexts);
+  if (runs.length === 0) {
+    console.log(`overlap: no shared runs in ${count(filesOf(kitTexts), 'Kit file')} and ${count(filesOf(mirrorTexts), 'mirror file')}`);
+    return;
+  }
+  for (const { text, start, end, places } of runs) {
+    const words = text.words.slice(start, end);
+    console.error(`${placeOf(text, start)}: ${words.length} words shared with ${[...new Set(places)].join(', ')}`);
+    console.error(`  ${words.map(({ word }) => word).join(' ')}`);
+  }
+  console.error(`overlap: ${count(runs, 'shared run')}`);
+  process.exitCode = 1;
+}
+
+function count(things, name) {
+  return `${things.length} ${name}${things.length === 1 ? '' : 's'}`;
+}
+
+function filesOf(texts) {
+  return [...new Set(texts.map(({ file }) => file))];
+}
+
+function placeOf(text, index) {
+  return `${text.file}:${text.words[index].line}`;
+}
+
+function findRuns(kitTexts, mirrorTexts) {
+  const starts = new Map();
+  for (const text of kitTexts) {
+    eachPhrase(text, (phrase, start) => {
+      if (!starts.has(phrase)) starts.set(phrase, []);
+      starts.get(phrase).push({ text, start });
+    });
+  }
+
+  const found = new Map(kitTexts.map((text) => [text, []]));
+  for (const other of mirrorTexts) {
+    eachPhrase(other, (phrase, otherStart) => {
+      for (const { text, start } of starts.get(phrase) ?? []) {
+        // Where the words before match too, this is part of a run already found.
+        if (start > 0 && otherStart > 0 && same(text, start - 1, other, otherStart - 1)) continue;
+        let length = shortest;
+        while (same(text, start + length, other, otherStart + length)) length += 1;
+        found.get(text).push({ text, start, end: start + length, places: [placeOf(other, otherStart)] });
+      }
+    });
+  }
+  return [...found.values()].flatMap(keepWhole);
+}
+
+function same(text, index, other, otherIndex) {
+  const word = text.words[index]?.word;
+  return word !== undefined && word === other.words[otherIndex]?.word;
+}
+
+// Merges the places of equal runs, and drops a run that lies within another.
+function keepWhole(runs) {
+  const kept = [];
+  for (const run of runs.sort((a, b) => a.start - b.start || b.end - a.end)) {
+    const last = kept.at(-1);
+    if (last && last.start === run.start && last.end === run.end) last.places.push(...run.places);
+    else if (!last || run.end > last.end) kept.push(run);
+  }
+  return kept;
+}
+
+function eachPhrase({ words }, visit) {
+  for (let start = 0; start + shortest <= words.length; start += 1) {
+    visit(words.slice(start, start + shortest).map(({ word }) => word).join(' '), start);
+  }
+}
+
+// Tracked files deleted from disk, and links, are left out.
+function readKit(places) {
+  if (places.length === 0) {
+    const repo = path.join(__dirname, '..');
+    const tracked = listTracked(repo).filter((file) =>
+      fs.lstatSync(path.join(repo, file), { throwIfNoEntry: false })?.isFile(),
+    );
+    return readTexts(repo, tracked.map((file) => [path.join(repo, file), file]));
+  }
+  // Each file once, also when one place lies within another.
+  const texts = new Map();
+  for (const place of places) {
+    const found = stat(place);
+    if (!found) refuse(`${place} does not exist`);
+    const files = found.isDirectory() ? listFolder(place).map((file) => path.join(place, file)) : [place];
+    const read = readTexts(place, files.map((file) => [file, file]));
+    for (const file of files) {
+      const key = fs.realpathSync(file);
+      if (!texts.has(key)) texts.set(key, read.filter((text) => text.file === file));
+    }
+  }
+  return [...texts.values()].flat();
+}
+
+// The texts of files, each given as where it is and how it is named. Comparing
+// nothing would look like finding nothing, so it is refused.
+function readTexts(place, files) {
+  const texts = files.flatMap(([from, file]) => readText(from, file));
+  if (texts.every(({ words }) => words.length === 0)) refuse(`${place} has no text to compare`);
+  return texts;
+}
+
+// A file's words, without case, punctuation and marks. Asides, such as a link's
+// target, are parted from the words around them, so that neither hides a match
+// in the other. A file that is not text has none.
+function readText(from, file) {
+  const source = fs.readFileSync(from, 'utf8');
+  if (source.includes('\0')) return [];
+  const parts = [{ text: source.replace(/\r\n?/g, '\n'), line: 1 }];
+  for (const pattern of asidePatterns) {
+    for (const part of [...parts]) {
+      for (const match of part.text.matchAll(pattern)) {
+        parts.push({ text: match[0], line: part.line + lineAt(part.text, match.index) - 1 });
+      }
+      part.text = part.text.replace(pattern, blank);
+    }
+  }
+  return parts.map((part) => ({ file, words: readWords(part) }));
+}
+
+function readWords({ text, line }) {
+  return plain(text)
+    .split('\n')
+    .flatMap((lineText, index) =>
+      (lineText.match(/[\p{L}\p{N}\p{M}]+/gu) ?? []).map((word) => ({ word, line: line + index })),
+    );
+}
+
+// Keeps line breaks, so that line numbers still hold.
+function plain(text) {
+  return text
+    .replace(/^(?:[ \t]|>)*\d{1,3}[.)](?=[ \t])/gm, blank) // a list's number
+    .replace(/&(?:#39|#x27|apos|[lr]squo);/gi, "'")
+    .replace(/&(?:\w+|#\d+|#x[\da-f]+);/gi, ' ')
+    .replace(/\\[nrt]/g, ' ') // a line break written in code
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[\u00ad\u200b-\u200d\u2060\ufeff]/g, '') // invisible
+    .replace(/(?<=\p{L})[*`~]+(?=\p{L})/gu, '') // a mark within a word
+    .replace(/(?<=[\p{L}\p{N}])['‘’ʼ](?=\p{L})/gu, ''); // an apostrophe
+}
+
+function lineAt(text, offset) {
+  return text.slice(0, offset).split('\n').length;
+}
+
+function blank(text) {
+  return text.replace(/[^\n]/g, ' ');
+}
+
+// Every file in a folder but Git's own. Links are not followed.
+function listFolder(folder, inside = '') {
+  const entries = fs.readdirSync(path.join(folder, inside), { withFileTypes: true });
+  return entries.sort((a, b) => (a.name < b.name ? -1 : 1)).flatMap((entry) => {
+    const file = path.join(inside, entry.name);
+    if (entry.name === '.git') return [];
+    if (entry.isDirectory()) return listFolder(folder, file);
+    return entry.isFile() ? [file] : [];
+  });
+}
+
+function listTracked(repo) {
+  const run = spawnSync('git', ['ls-files', '-z'], { cwd: repo, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  if (run.error) refuse(`cannot run git: ${run.error.message}`);
+  if (run.status !== 0) refuse(`${repo} is not in a Git repo, or Git cannot read it: ${run.stderr.trim()}`);
+  return run.stdout.split('\0').filter(Boolean);
+}
+
+function stat(place) {
+  return fs.statSync(place, { throwIfNoEntry: false });
+}
+
+function refuse(message) {
+  console.error(`overlap: ${message}`);
+  process.exit(2);
+}
+
+try {
+  main(process.argv.slice(2));
+} catch (error) {
+  if (!error.syscall) throw error;
+  refuse(error.message); // a file or folder that cannot be read
+}
