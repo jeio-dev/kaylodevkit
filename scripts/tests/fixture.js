@@ -40,8 +40,13 @@ function runScript(name, ...args) {
 }
 
 function runFile(file, ...args) {
-  const run = spawnSync(process.execPath, [file, ...args], { env, encoding: 'utf8' });
-  return { status: run.status, output: run.stdout + run.stderr };
+  return runFileWith({}, file, ...args);
 }
 
-module.exports = { git, makeFolder, makeRepo, runFile, runScript };
+// With other environment variables; one that is undefined is unset.
+function runFileWith(changes, file, ...args) {
+  const run = spawnSync(process.execPath, [file, ...args], { env: { ...env, ...changes }, encoding: 'utf8' });
+  return { status: run.status, output: run.stdout + run.stderr, stdout: run.stdout };
+}
+
+module.exports = { git, makeFolder, makeRepo, runFile, runFileWith, runScript };
