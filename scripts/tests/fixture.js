@@ -36,9 +36,12 @@ function makeRepo(t, files) {
 }
 
 function runScript(name, ...args) {
-  const script = path.join(__dirname, '..', name);
-  const run = spawnSync(process.execPath, [script, ...args], { env, encoding: 'utf8' });
+  return runFile(path.join(__dirname, '..', name), ...args);
+}
+
+function runFile(file, ...args) {
+  const run = spawnSync(process.execPath, [file, ...args], { env, encoding: 'utf8' });
   return { status: run.status, output: run.stdout + run.stderr };
 }
 
-module.exports = { git, makeFolder, makeRepo, runScript };
+module.exports = { git, makeFolder, makeRepo, runFile, runScript };

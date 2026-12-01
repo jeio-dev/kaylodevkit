@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
-const { git, makeFolder, makeRepo, runScript } = require('./fixture.js');
+const { git, makeFolder, makeRepo, runFile, runScript } = require('./fixture.js');
 
 const passing = {
   'README.md': '# Kit\n\n- [a-guide](skills/a-guide/SKILL.md)\n',
@@ -26,9 +26,12 @@ test('a repo with no skills passes', (t) => {
   assert.equal(run.status, 0, run.output);
 });
 
-test('this repo is checked by default, and passes', () => {
-  const run = runScript('check');
-  assert.equal(run.status, 0, run.output);
+test('the repo the script is in is checked by default, wherever it is run', (t) => {
+  const script = fs.readFileSync(path.join(__dirname, '../check'), 'utf8');
+  const folder = makeRepo(t, { 'scripts/check': script, 'README.md': '[a](gone.md)\n' });
+  const run = runFile(path.join(folder, 'scripts/check'));
+  assert.equal(run.output, 'README.md:1: link to "gone.md" does not resolve\ncheck: 1 fault\n');
+  assert.equal(run.status, 1);
 });
 
 test('a folder that does not exist is refused', () => {
