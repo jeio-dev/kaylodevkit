@@ -1,0 +1,239 @@
+#!/usr/bin/env node
+'use strict';
+
+// Checks that the skills in a folder are well formed. Exits 1 with one
+// message per fault, or 2 when the folder cannot be checked.
+
+const { spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const usage = 'usage: scripts/check [folder]   (default: this repo)';
+
+// Each rule takes the repo and returns its faults, as strings naming the file.
+// To add a rule, write its function and list it here.
+const rules = [checkNames, checkCommands, checkLinks, checkPrivatePaths];
+
+const commands = ['scope', 'spec', 'tickets', 'build', 'deliver'];
+const privatePaths = ['AGENTS.md', 'CLAUDE.md', 'GLOSSARY.md', 'docs', '.scratch', '.claude'];
+
+function main(args) {
+  if (args.length > 1 || args[0]?.startsWith('-')) refuse(usage);
+  const folder = path.resolve(args[0] ?? path.join(__dirname, '..'));
+  if (!fs.statSync(folder, { throwIfNoEntry: false })?.isDirectory()) {
+    refuse(`${folder} is not a folder`);
+  }
+
+  const repo = readRepo(folder);
+  const faults = rules.flatMap((rule) => rule(repo));
+  if (faults.length === 0) {
+    console.log('check: no faults');
+    return;
+  }
+  for (const fault of faults) console.error(fault);
+  console.error(`check: ${faults.length} ${faults.length === 1 ? 'fault' : 'faults'}`);
+  process.exitCode = 1;
+}
+
+// Rule 1: frontmatter parses, and its name equals the folder's.
+function checkNames({ skills }) {
+  return skills.flatMap(({ name, file, frontmatter }) => {
+    if (!frontmatter) return `${file}: missing`;
+    if (frontmatter.fault) return `${file}:${frontmatter.line}: ${frontmatter.fault}`;
+    const given = frontmatter.values.get('name');
+    if (!given?.text) return `${file}: frontmatter has no name`;
+    if (given.text !== name) return `${file}: name is "${given.text}", but the folder is "${name}"`;
+    return [];
+  });
+}
+
+// Rule 2: commands, and only commands, set disable-model-invocation.
+function checkCommands({ skills }) {
+  const key = 'disable-model-invocation';
+  return skills.flatMap(({ name, file, frontmatter }) => {
+    if (!frontmatter?.values) return [];
+    const value = frontmatter.values.get(key);
+    if (commands.includes(name)) {
+      // A quoted "true" is text in YAML, not a yes.
+      return value?.bare && value.text === 'true' ? [] : `${file}: a command must set "${key}: true"`;
+    }
+    return value ? `${file}: only a command (${commands.join(', ')}) may set ${key}` : [];
+  });
+}
+
+// Rule 3: relative links in Markdown resolve to a file or folder Git keeps, so
+// that a link to an ignored local file fails here as it would for a visitor.
+// Headings within the target are not checked.
+function checkLinks({ files, read }) {
+  const targets = new Set(['.']);
+  for (const file of files) {
+    for (let target = file; target !== '.'; target = path.posix.dirname(target)) targets.add(target);
+  }
+
+  return [...files].filter((file) => /\.md$/i.test(file)).sort().flatMap((file) =>
+    findLinks(read(file))
+      .filter(({ target }) => !resolves(file, target))
+      .map(({ line, target }) => `${file}:${line}: link to "${target}" does not resolve`),
+  );
+
+  function resolves(file, target) {
+    if (/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(target)) return true;
+    const place = decode(target.replace(/[?#].*$/s, ''));
+    if (place === '') return true;
+    const from = place.startsWith('/') ? '.' : path.posix.dirname(file);
+    return targets.has(path.posix.join(from, place).replace(/(.)\/$/, '$1'));
+  }
+}
+
+// Rule 4: no private path at the root, nor anything under one, is tracked.
+function checkPrivatePaths({ tracked }) {
+  return tracked
+    .filter((file) => privatePaths.includes(file.split('/')[0]))
+    .map((file) => `${file}: private path is tracked`);
+}
+
+function refuse(message) {
+  console.error(`check: ${message}`);
+  process.exit(2);
+}
+
+function readRepo(folder) {
+  const tracked = listFiles(folder, '--cached');
+  // Files not yet added count too, so that a new skill can be checked before
+  // it is committed. Deleted ones do not.
+  const files = new Set(
+    [...tracked, ...listFiles(folder, '--others', '--exclude-standard')].filter((file) =>
+      fs.lstatSync(path.join(folder, file), { throwIfNoEntry: false })?.isFile(),
+    ),
+  );
+  const read = (file) => fs.readFileSync(path.join(folder, file), 'utf8');
+  return { tracked, files, read, skills: readSkills(files, read) };
+}
+
+function readSkills(files, read) {
+  const names = new Set([...files].map((file) => /^skills\/([^/]+)\//.exec(file)?.[1]).filter(Boolean));
+  return [...names].sort().map((name) => {
+    const file = `skills/${name}/SKILL.md`;
+    return { name, file, frontmatter: files.has(file) ? parseFrontmatter(read(file)) : undefined };
+  });
+}
+
+// Reads the part of YAML a skill needs: one "key: value" per line, where the
+// value is bare, quoted or an indented block. Anything else is a fault, so
+// that nothing passes here and then fails in a full YAML parser.
+function parseFrontmatter(text) {
+  const lines = text.split(/\r?\n/);
+  if (lines[0] !== '---') return { line: 1, fault: 'frontmatter must start with --- on line 1' };
+  const end = lines.indexOf('---', 1);
+  if (end === -1) return { line: 1, fault: 'frontmatter is not closed with ---' };
+
+  const values = new Map();
+  for (let index = 1; index < end; index += 1) {
+    const at = index + 1;
+    const line = lines[index];
+    if (line.includes('\t')) return { line: at, fault: 'use spaces, not tabs' };
+    if (line.trim() === '' || line.startsWith('#')) continue;
+    const pair = /^([A-Za-z][\w-]*):(?:[ ]+(.*))?$/.exec(line);
+    if (!pair) return { line: at, fault: 'expected "key: value"' };
+    const [, key, rest = ''] = pair;
+    if (values.has(key)) return { line: at, fault: `"${key}" is repeated` };
+
+    let value = parseValue(rest.trim());
+    if (value.block) {
+      const first = index + 1;
+      while (index + 1 < end && /^( |$)/.test(lines[index + 1])) index += 1;
+      const block = lines.slice(first, index + 1);
+      const indents = block.map((blockLine) => blockLine.search(/[^ ]|$/));
+      const start = block.findIndex((blockLine) => blockLine.trim() !== '');
+      const uneven = block.findIndex((blockLine, i) =>
+        blockLine.trim() === '' ? i < start && indents[i] > indents[start] : indents[i] < indents[start],
+      );
+      if (uneven !== -1) return { line: first + uneven + 1, fault: 'block lines must be indented alike' };
+      value = { text: block.map((blockLine) => blockLine.trim()).join(' ').trim(), bare: false };
+    }
+    if (value.fault) return { line: at, fault: value.fault };
+    values.set(key, value);
+  }
+  return { values };
+}
+
+function parseValue(text) {
+  if (/^[>|][+-]?$/.test(text)) return { block: true };
+  if (/^["']/.test(text)) return parseQuoted(text);
+  const needsQuotes = (why) => ({ fault: `value needs quotes: it ${why}` });
+  if (/^[[\]{}&*!|>%@`,#]|^[-?:](\s|$)/.test(text)) return needsQuotes(`starts with "${text[0]}"`);
+  if (/:\s/.test(text)) return needsQuotes('contains ": "');
+  if (text.endsWith(':')) return needsQuotes('ends with ":"');
+  if (/\s#/.test(text)) return needsQuotes('contains " #"');
+  return { text, bare: true };
+}
+
+function parseQuoted(text) {
+  const closed = text[0] === '"' ? /^"((?:[^"\\]|\\.)*)"$/.exec(text) : /^'((?:[^']|'')*)'$/.exec(text);
+  if (!closed) return { fault: 'quoted value is not closed, or has text after it' };
+  if (text[0] === "'") return { text: closed[1].replaceAll("''", "'"), bare: false };
+  if (/\\(?!["\\/nt])/.test(closed[1].replaceAll('\\\\', ''))) {
+    return { fault: 'quoted value has an escape YAML does not know' };
+  }
+  return { text: closed[1].replace(/\\(.)/g, (_, c) => ({ n: '\n', t: '\t' })[c] ?? c), bare: false };
+}
+
+function findLinks(markdown) {
+  const text = blankCode(markdown);
+  const inline = /(?<!\\)\]\([ \t]*(<[^<>\n]*>|(?:[^\s()<>]|\([^\s()]*\))+)(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?\s*\)/g;
+  const reference = /^[ \t>]*\[(?!\^)[^\]\n]+\]:[ \t]*(<[^<>\n]*>|\S+)[ \t]*(?:"[^"\n]*"|'[^'\n]*'|\([^()\n]*\))?[ \t]*$/gm;
+  const html = /<(?:a|img)\b[^>]*?\s(?:href|src)\s*=\s*("[^"]*"|'[^']*')/gi;
+
+  return [inline, reference, html]
+    .flatMap((pattern) => [...text.matchAll(pattern)])
+    .sort((a, b) => a.index - b.index)
+    .map((match) => ({
+      target: match[1].replace(/^(["'<])(.*)["'>]$/, '$2'),
+      line: text.slice(0, match.index).split('\n').length,
+    }));
+}
+
+// Replaces code and comments with spaces, keeping line breaks so that line
+// numbers still hold.
+function blankCode(markdown) {
+  const blank = (text) => text.replace(/[^\n]/g, ' ');
+  let fence;
+  const unfenced = markdown.split(/\r?\n/).map((line) => {
+    const mark = /^[\s>]*(?:(?:[-*+]|\d+[.)])\s+)?(`{3,}|~{3,})(.*)$/.exec(line);
+    if (fence) {
+      const closes = mark && mark[1][0] === fence[0] && mark[1].length >= fence.length && mark[2].trim() === '';
+      if (closes) fence = undefined;
+      return blank(line);
+    }
+    if (!mark || (mark[1][0] === '`' && mark[2].includes('`'))) return line;
+    fence = mark[1];
+    return blank(line);
+  });
+  return unfenced
+    .join('\n')
+    .split(/(\n[ \t]*\n)/) // A code span ends with its paragraph.
+    .map((part) => part.replace(/(?<![`\\])(`+)(?!`)(?:[\s\S]*?[^`])\1(?!`)/g, blank))
+    .join('')
+    .replace(/<!--[\s\S]*?-->/g, blank);
+}
+
+function decode(text) {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
+}
+
+function listFiles(folder, ...options) {
+  const run = spawnSync('git', ['ls-files', '-z', ...options], {
+    cwd: folder,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  if (run.error) refuse(`cannot run git: ${run.error.message}`);
+  if (run.status !== 0) refuse(`${folder} is not in a Git repo, or Git cannot read it: ${run.stderr.trim()}`);
+  return [...new Set(run.stdout.split('\0').filter(Boolean))];
+}
+
+main(process.argv.slice(2));
