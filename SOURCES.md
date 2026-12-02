@@ -33,7 +33,21 @@ Each skill has one entry, in this form:
 
 A quote from a source outside Upstream is listed in a further field, **Quotes**. Entries hold no project names and no paths from the private vault.
 
-There are no entries yet.
+### writing-guidance
+
+- **Label**: Combined
+- **From**: Pocock at `fe3b143`: `skills/productivity/writing-for-agents/SKILL.md`, its `SKILL-MECHANICS.md`, and `skills/engineering/retro/SKILL.md`. pstack at `4d5593e`: `pstack/skills/poteto-mode/playbooks/authoring-a-skill.md`, `pstack/skills/poteto-mode/playbooks/eval.md`, and `pstack/skills/create-verification-skill/` with its example reference files.
+- **Took**:
+  - Start from the moment that went wrong, and ask whether a lint rule, test, hook or existing check would fix it better than prose (Pocock, pstack).
+  - Let Claude start a skill only when it or another skill must; what hand-started skills share goes in a linked file (Pocock).
+  - Descriptions and agent-doc lines are paid for in every session, so they are cut hardest (Pocock).
+  - Steps end on something checkable; say what to do, keeping bans for hard limits; one ordinary word per thing; a reason only where it would puzzle; real names for a reader arriving mid-task (Pocock, pstack).
+  - What every run needs stays in the main file, the rest in linked files, each rule written once (Pocock, pstack).
+  - Checks written before any run and kept from the session under test; prompts as a user would type them; every reply read as well as graded; what was read taken from the log, not asked; a failure fixed in the text, not the check (pstack).
+  - Remove any sentence that changes nothing, and lean towards removing (Pocock, pstack).
+  - Ask the user only what the project cannot show (pstack).
+- **Differs**: it refuses to clear a text for release without runs both with and without it, and after a second tie it advises cutting the text or merging it into a neighbor instead of more testing, leaving that to the user.
+- **Left out**: Cursor's own tools and paths, and racing several models with a judge from another family, since the Kit is for Claude Code and is tested with `claude plugin eval`. Descriptions that list several situations, a fixed layout for skills that drive an app, and opening a pull request as the last step, since a Kit description is one line and a skill is a plain `SKILL.md`.
 
 ## Shared file paths
 
