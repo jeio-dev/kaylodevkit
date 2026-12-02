@@ -1,6 +1,8 @@
 __pycache__/
 .DS_Store
 development/package/
+# Built by scripts/site; rebuilt each time, never edited or committed.
+/site/
 # Local contributor files and Claude Code state; keep out of Git-based user installs.
 /.local/
 /.claude/
