@@ -29,6 +29,8 @@ When the form is in question: of one part, of the whole, or of how it copes when
 
 When work is cut up, tracked, written or repaired.
 
+- [writing-guidance](pages/writing-guidance.md): writes, tests, cuts and clears for release a skill, a command or an agent doc.
+
 ## Prove it
 
 Before anyone says a change works or is ready to merge.
