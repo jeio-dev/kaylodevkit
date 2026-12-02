@@ -1,0 +1,548 @@
+#!/usr/bin/env node
+'use strict';
+
+// Builds a folder of HTML from the README and the Pages, to read in a browser:
+// an index of the groups, a page per skill, and a filter that finds a skill by
+// its name, its README line or its situation. Exits 1 on Markdown it does not
+// know, naming the file and line, and writes nothing then; exits 2 when it
+// cannot run. The folder is ignored by Git and rebuilt each time.
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const usage = 'usage: scripts/site [folder]   (default: this repo; writes <folder>/site/)';
+const out = 'site';
+const groups = ['Loop', 'Settle it', 'Find out', 'Shape it', 'Make it', 'Prove it'];
+const commands = ['scope', 'spec', 'tickets', 'build', 'deliver'];
+const skillLine = /^- \[([a-z0-9-]+)\]\(pages\/([a-z0-9-]+)\.md\): (.+)$/;
+
+// A fault in the text, already worded as "file:line: what".
+class Stop extends Error {}
+
+function main(args) {
+  if (args.length > 1 || args[0]?.startsWith('-')) refuse(usage);
+  const folder = path.resolve(args[0] ?? path.join(__dirname, '..'));
+  if (!fs.statSync(folder, { throwIfNoEntry: false })?.isDirectory()) refuse(`${folder} is not a folder`);
+  if (!fs.statSync(path.join(folder, 'README.md'), { throwIfNoEntry: false })?.isFile()) {
+    refuse(`${folder} has no README.md`);
+  }
+
+  let site;
+  try {
+    site = readSite(folder);
+  } catch (error) {
+    if (!(error instanceof Stop)) throw error;
+    console.error(error.message);
+    console.error('site: stopped; nothing written');
+    process.exitCode = 1;
+    return;
+  }
+  for (const note of site.notes) console.error(`site: ${note}`);
+  writeSite(folder, site);
+  const count = site.skills.length;
+  console.log(`site: ${count} ${count === 1 ? 'skill' : 'skills'}. Open ${path.join(folder, out, 'index.html')}`);
+}
+
+// --- Reading ---
+
+function readSite(folder) {
+  // Comments show nowhere, so they go; their line breaks stay, to keep line numbers.
+  const read = (file) =>
+    fs
+      .readFileSync(path.join(folder, file), 'utf8')
+      .replace(/\r\n?/g, '\n')
+      .replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\n]/g, ''));
+  const readme = readReadme(read('README.md'));
+  const names = new Set(readme.groups.flatMap(({ skills }) => skills.map(({ name }) => name)));
+  const link = (file) => linker(file, names);
+
+  const skills = readme.groups.flatMap(({ title, skills: listed }) =>
+    listed.map((skill) => {
+      const file = `pages/${skill.name}.md`;
+      if (!fs.statSync(path.join(folder, file), { throwIfNoEntry: false })?.isFile()) {
+        throw new Stop(`README.md:${skill.at}: "${skill.name}" has no Page, ${file}`);
+      }
+      return {
+        ...skill,
+        group: title,
+        command: commands.includes(skill.name),
+        summary: inline(skill.line, { file: 'README.md', lines: [skill.at] }, () => undefined),
+        ...readPage(file, skill.name, read(file), link(file)),
+      };
+    }),
+  );
+  for (const skill of skills) {
+    skill.by = skills.filter((other) => other.calls.includes(skill.name)).map(({ name }) => name);
+  }
+
+  const pages = fs.existsSync(path.join(folder, 'pages')) ? fs.readdirSync(path.join(folder, 'pages')) : [];
+  const notes = pages
+    .filter((entry) => entry.endsWith('.md') && !names.has(entry.slice(0, -3)))
+    .sort()
+    .map((entry) => `pages/${entry} is left out: README.md lists no skill "${entry.slice(0, -3)}"`);
+
+  return {
+    title: readme.title,
+    lead: render('README.md', readme.head, link('README.md')),
+    groups: readme.groups.map(({ title, blurb }) => ({ title, blurb: render('README.md', blurb, link('README.md')) })),
+    skills,
+    notes,
+  };
+}
+
+// The README's title, the text before its first group, and each group with its
+// text and its skill lines, which read "- [name](pages/name.md): what it does".
+function readReadme(text) {
+  const [preamble, title, ...sections] = splitSections(text);
+  if (preamble.lines.some(({ text: line }) => line.trim()) || title?.level !== 1) {
+    throw new Stop('README.md:1: must start with a "# " title');
+  }
+  const found = groups.map((group) => {
+    const [section, again] = sections.filter(({ level, title: heading }) => level === 2 && heading === group);
+    if (!section) throw new Stop(`README.md: no "## ${group}" heading`);
+    if (again) throw new Stop(`README.md:${again.line}: "## ${group}" is repeated`);
+    return section;
+  });
+
+  const seen = new Set();
+  return {
+    title: title.title,
+    head: title.lines,
+    groups: found.map((section) => {
+      const skills = [];
+      const blurb = section.lines.filter(({ text: line, line: at }) => {
+        if (!/^\s*([-*+]|\d+[.)])\s/.test(line)) return true;
+        const match = skillLine.exec(line);
+        if (!match || match[1] !== match[2]) {
+          throw new Stop(`README.md:${at}: a skill line must read "- [name](pages/name.md): what it does"`);
+        }
+        if (seen.has(match[1])) throw new Stop(`README.md:${at}: "${match[1]}" is listed twice`);
+        seen.add(match[1]);
+        skills.push({ name: match[1], line: match[3], at });
+        return false;
+      });
+      return { title: section.title, blurb, skills };
+    }),
+  };
+}
+
+// A Page: its opening, its sections, the skills its "Calls:" line names, and
+// its situation, the first paragraph of Before, which the filter searches.
+function readPage(file, name, text, link) {
+  const [preamble, title, ...sections] = splitSections(text);
+  if (preamble.lines.some(({ text: line }) => line.trim()) || title?.level !== 1 || title.title !== name) {
+    throw new Stop(`${file}:1: must start with "# ${name}"`);
+  }
+  const extra = sections.find(({ level }) => level === 1);
+  if (extra) throw new Stop(`${file}:${extra.line}: a second "# " title is not accepted`);
+
+  let calls = [];
+  const parts = sections.map((section) => {
+    const lines = section.lines.filter(({ text: line }) => {
+      if (section.title !== 'During' || !line.startsWith('Calls:')) return true;
+      calls = [...line.matchAll(/\[([^\]]+)\]\(/g)].map(([, called]) => called.replaceAll('`', ''));
+      return false;
+    });
+    return {
+      title: section.title,
+      id: slug(section.title),
+      html: render(file, lines, link),
+    };
+  });
+
+  const before = sections.find(({ title: heading }) => heading === 'Before');
+  const situation = before ? firstParagraph(before.lines) : '';
+  return { file, opening: render(file, title.lines, link), parts, calls, situation };
+}
+
+function firstParagraph(lines) {
+  const start = lines.findIndex(({ text }) => text.trim());
+  if (start === -1) return '';
+  const end = lines.findIndex(({ text }, index) => index > start && !text.trim());
+  return lines
+    .slice(start, end === -1 ? undefined : end)
+    .map(({ text }) => text.trim())
+    .join(' ');
+}
+
+// Splits Markdown at its "# " and "## " headings, keeping each line's number.
+// Lines inside code blocks are not headings; what renders them stops on them.
+function splitSections(text) {
+  const sections = [{ title: '', level: 0, line: 1, lines: [] }];
+  let fence;
+  text.split('\n').forEach((line, index) => {
+    const mark = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
+    if (fence && mark?.[0] === fence[0] && mark.length >= fence.length) fence = undefined;
+    else if (!fence && mark) fence = mark;
+    const heading = !fence && !mark && /^(#{1,2})\s+(.*?)\s*$/.exec(line);
+    if (heading) sections.push({ title: heading[2], level: heading[1].length, line: index + 1, lines: [] });
+    else sections.at(-1).lines.push({ text: line, line: index + 1 });
+  });
+  return sections;
+}
+
+// --- Markdown: headings, paragraphs, flat lists, tables, links, bold and
+// inline code. Anything else stops the build, naming the place.
+
+function render(file, lines, link) {
+  const html = [];
+  let index = 0;
+  const stop = (what, at = index) => {
+    throw new Stop(`${file}:${lines[at].line}: ${what} is not accepted`);
+  };
+  const text = (at) => lines[at]?.text ?? '';
+  const blank = (at) => text(at).trim() === '';
+
+  while (index < lines.length) {
+    if (blank(index)) {
+      index += 1;
+      continue;
+    }
+    const kind = blockKind(text(index));
+    if (kind.stop) stop(kind.stop);
+
+    if (kind.heading) {
+      const place = { file, lines: [lines[index].line] };
+      html.push(`<h3>${inline(kind.heading, place, link)}</h3>`);
+      index += 1;
+    } else if (kind.list) {
+      const items = [];
+      const start = kind.number;
+      while (index < lines.length && !blank(index) && blockKind(text(index)).list === kind.list) {
+        const item = [{ text: blockKind(text(index)).rest, line: lines[index].line }];
+        index += 1;
+        // A wrapped item goes on, indented or not, until a blank line or a new block.
+        while (index < lines.length && !blank(index)) {
+          const next = blockKind(text(index));
+          if (next.list && /^\s/.test(text(index))) stop('a nested list');
+          if (!next.paragraph && !next.indented) break;
+          item.push({ text: text(index).trim(), line: lines[index].line });
+          index += 1;
+        }
+        items.push(`<li>${inlineLines(file, item, link)}</li>`);
+      }
+      if (index < lines.length && !blank(index) && blockKind(text(index)).list) {
+        stop('a list that changes its marker');
+      }
+      const tag = kind.list === 'ordered' ? 'ol' : 'ul';
+      const from = kind.list === 'ordered' && start !== 1 ? ` start="${start}"` : '';
+      html.push(`<${tag}${from}>${items.join('')}</${tag}>`);
+    } else if (kind.table) {
+      const first = index;
+      const rows = [];
+      while (index < lines.length && blockKind(text(index)).table) rows.push(index++);
+      if (rows.length < 2 || !/^\s*\|?(\s*:?-+:?\s*\|)+\s*:?-*:?\s*\|?\s*$/.test(text(rows[1]))) {
+        stop('a table without a "|---|" line under its header', first);
+      }
+      const cells = (at) => splitRow(text(at)).map((cell) => inline(cell, { file, lines: [lines[at].line] }, link));
+      const header = cells(rows[0]);
+      const body = rows.slice(2).map((at) => {
+        const row = cells(at);
+        if (row.length !== header.length) stop(`a row with ${row.length} cells under a header of ${header.length}`, at);
+        return `<tr>${row.map((cell) => `<td>${cell}</td>`).join('')}</tr>`;
+      });
+      html.push(
+        `<div class="table"><table><thead><tr>${header.map((cell) => `<th>${cell}</th>`).join('')}</tr></thead>` +
+          `<tbody>${body.join('')}</tbody></table></div>`,
+      );
+    } else {
+      const paragraph = [];
+      while (index < lines.length && !blank(index)) {
+        const next = blockKind(text(index));
+        if (paragraph.length && !next.paragraph && !next.indented) break;
+        // An indented line only goes on a paragraph; it cannot open one.
+        if (next.stop && !(paragraph.length && next.indented)) stop(next.stop);
+        paragraph.push({ text: text(index).trim(), line: lines[index].line });
+        index += 1;
+      }
+      html.push(`<p>${inlineLines(file, paragraph, link)}</p>`);
+    }
+  }
+  return html.join('\n');
+}
+
+// What a line starts: a block the renderer knows, or one it stops on.
+function blockKind(line) {
+  if (/^( {4,}|\t)/.test(line)) return { indented: true, stop: 'an indented code block' };
+  if (/^\s*(`{3,}|~{3,})/.test(line)) return { stop: 'a code block' };
+  if (/^\s*>/.test(line)) return { stop: 'a quote' };
+  if (/^\s*</.test(line)) return { stop: 'HTML' };
+  if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) return { stop: 'a horizontal rule' };
+  if (/^\s*=+\s*$/.test(line)) return { stop: 'an underlined heading' };
+  if (/^\s*\[[^\]]+\]:/.test(line)) return { stop: 'a link definition' };
+  const heading = /^\s*(#{1,6})(?:\s+(.*?))?\s*$/.exec(line);
+  if (heading) {
+    return heading[1].length === 3 && heading[2] ? { heading: heading[2] } : { stop: `a "${heading[1]}" heading` };
+  }
+  const bullet = /^\s*[-*+]\s+(.*)$/.exec(line);
+  if (bullet) return { list: 'bullet', rest: bullet[1] };
+  const numbered = /^\s*(\d+)[.)]\s+(.*)$/.exec(line);
+  if (numbered) return { list: 'ordered', number: Number(numbered[1]), rest: numbered[2] };
+  if (/^\s*\|/.test(line)) return { table: true };
+  if (/^\s/.test(line)) return { paragraph: true, indented: true };
+  return { paragraph: true };
+}
+
+// Splits a table row at the bars outside code spans.
+function splitRow(row) {
+  const cells = [''];
+  let tick = '';
+  for (let at = 0; at < row.length; at += 1) {
+    const run = /^`+/.exec(row.slice(at))?.[0];
+    if (run) {
+      if (!tick) tick = run;
+      else if (run === tick) tick = '';
+      cells[cells.length - 1] += run;
+      at += run.length - 1;
+    } else if (row[at] === '|' && !tick) cells.push('');
+    else cells[cells.length - 1] += row[at];
+  }
+  const trimmed = cells.map((cell) => cell.trim());
+  if (/^\s*\|/.test(row)) trimmed.shift();
+  if (/\|\s*$/.test(row)) trimmed.pop();
+  return trimmed;
+}
+
+// Lines joined into one text; a fault in it still names its own line.
+function inlineLines(file, lines, link) {
+  const text = lines.map((line) => line.text).join('\n');
+  return inline(text, { file, text, lines: lines.map(({ line }) => line) }, link).replace(/\n/g, ' ');
+}
+
+const span = /(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)|\[((?:[^[\]`]|`[^`]*`)+)\]\(([^()\s]+)\)|\*\*(\S(?:[\s\S]*?\S)?)\*\*/g;
+
+function inline(text, place, link, offset = 0) {
+  let html = '';
+  let last = 0;
+  for (const match of text.matchAll(span)) {
+    html += plain(text.slice(last, match.index), place, offset + last);
+    const [whole, , code, label, target, bold] = match;
+    if (code !== undefined) html += `<code>${esc(code.replace(/^ (.*) $/s, '$1'))}</code>`;
+    else if (label !== undefined) {
+      if (text[match.index - 1] === '!') {
+        throw new Stop(`${place.file}:${lineOf(place, offset + match.index - 1)}: an image is not accepted`);
+      }
+      const inner = inline(label, place, link, offset + match.index + 1);
+      const href = link(target);
+      html += href === undefined ? inner : `<a href="${esc(href)}">${inner}</a>`;
+    } else html += `<strong>${inline(bold, place, link, offset + match.index + 2)}</strong>`;
+    last = match.index + whole.length;
+  }
+  return html + plain(text.slice(last), place, offset + last);
+}
+
+// Text between spans, which must hold no other Markdown.
+function plain(text, place, offset) {
+  const marks = [
+    [/\\[!-/:-@[-`{-~]|\\$/m, 'a backslash escape or line break'],
+    [/!\[/, 'an image'],
+    [/\]\(|\]\[|\[\^/, 'a link it cannot read'],
+    [/<[A-Za-z/!?]/, 'HTML or an angle-bracket link'],
+    [/&(?:#\d+|#x[0-9a-f]+|[a-z]+\d*);/i, 'an HTML entity'],
+    [/~~/, 'strikethrough'],
+    [/`/, 'an unclosed code span'],
+    [/\*/, 'emphasis with "*"'],
+    [/(?:^|[^\p{L}\p{N}])_|_(?:[^\p{L}\p{N}]|$)/u, 'emphasis with "_"'],
+  ];
+  for (const [pattern, what] of marks) {
+    const found = pattern.exec(text);
+    if (!found) continue;
+    throw new Stop(`${place.file}:${lineOf(place, offset + found.index)}: ${what} is not accepted`);
+  }
+  return esc(text);
+}
+
+// The line a place in joined text came from: each line ends at a "\n".
+function lineOf(place, at) {
+  const index = place.text ? place.text.slice(0, at).split('\n').length - 1 : 0;
+  return place.lines[Math.min(index, place.lines.length - 1)];
+}
+
+function esc(text) {
+  return text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+}
+
+// Where a link goes from the site: a skill's page, or the file it names in the
+// repo, from the site folder, so that it opens from a checkout.
+function linker(file, names) {
+  const from = path.posix.dirname(file);
+  return (target) => {
+    if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('//')) return target;
+    const hash = target.indexOf('#');
+    const place = hash === -1 ? target : target.slice(0, hash);
+    const fragment = hash === -1 ? '' : target.slice(hash);
+    if (place === '') return file === 'README.md' ? `../README.md${fragment}` : fragment;
+    const resolved = path.posix.normalize(path.posix.join(from, place));
+    const name = /^pages\/([^/]+)\.md$/.exec(resolved)?.[1];
+    if (name && names.has(name)) return `${name}.html${fragment}`;
+    return path.posix.relative(out, resolved) + fragment;
+  };
+}
+
+function slug(text) {
+  return text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+}
+
+function strip(text) {
+  return text.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\*\*|`+/g, '');
+}
+
+// --- Writing ---
+
+function writeSite(folder, site) {
+  const dir = path.join(folder, out);
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+    // Pages of skills since dropped go too; anything else in the folder stays.
+    for (const entry of fs.readdirSync(dir)) {
+      if (entry.endsWith('.html')) fs.rmSync(path.join(dir, entry));
+    }
+    fs.writeFileSync(path.join(dir, 'index.html'), indexPage(site));
+    for (const skill of site.skills) fs.writeFileSync(path.join(dir, `${skill.name}.html`), skillPage(site, skill));
+  } catch (error) {
+    refuse(`cannot write ${dir}: ${error.message}`);
+  }
+}
+
+function shown(skill) {
+  return `${skill.command ? '/' : ''}${skill.name}`;
+}
+
+function indexPage(site) {
+  const groups = site.groups.map(({ title, blurb }) => {
+    const rows = site.skills
+      .filter(({ group }) => group === title)
+      .map((skill) => `<a class="row" href="${skill.name}.html"><span class="sk">${shown(skill)}</span><span>${skill.summary}</span></a>`);
+    return `<section class="band" id="${slug(title)}"><div><h2>${esc(title)}</h2>${blurb}</div>` +
+      `<div>${rows.join('') || '<p class="quiet">None yet.</p>'}</div></section>`;
+  });
+  return frame(site, esc(site.title), undefined, `<h1>${esc(site.title)}</h1><div class="lead">${site.lead}</div>${groups.join('')}`);
+}
+
+function skillPage(site, skill) {
+  const group = site.skills.filter(({ group: title }) => title === skill.group);
+  const at = group.indexOf(skill);
+  const [previous, next] = [group[at - 1], group[at + 1]];
+  const names = (list) =>
+    list
+      .map((name) => {
+        const found = site.skills.find((other) => other.name === name);
+        return found ? `<a class="sk" href="${name}.html">${name}</a>` : `<span class="sk">${esc(name)}</span>`;
+      })
+      .join('');
+  const parts = skill.parts.map(
+    ({ title, id, html }) =>
+      `<section id="${id}"${title === 'Judge it by' ? ' class="judge"' : ''}><h2>${esc(title)}</h2>${html}</section>`,
+  );
+  const rail = [
+    `<h3>On this page</h3>${skill.parts.map(({ title, id }) => `<a href="#${id}">${esc(title)}</a>`).join('')}`,
+    skill.calls.length ? `<h3>Calls</h3>${names(skill.calls)}` : '',
+    skill.by.length ? `<h3>Called by</h3>${names(skill.by)}` : '',
+  ];
+  const steps =
+    `<nav class="steps" aria-label="${esc(skill.group)}">` +
+    `<span>${previous ? `← <a class="sk" href="${previous.name}.html">${shown(previous)}</a>` : ''}</span>` +
+    `<span>${next ? `<a class="sk" href="${next.name}.html">${shown(next)}</a> →` : ''}</span></nav>`;
+  const main =
+    `<div class="page"><article><p class="crumb">${esc(skill.group)}</p><h1 class="sk">${shown(skill)}</h1>` +
+    `<div class="lead">${skill.opening}</div>${parts.join('')}${steps}</article>` +
+    `<aside class="rail">${rail.join('')}</aside></div>`;
+  return frame(site, `${esc(skill.name)} · ${esc(site.title)}`, skill.name, main);
+}
+
+function frame(site, title, current, main) {
+  const groups = site.groups.map(({ title: group }) => {
+    const links = site.skills
+      .filter((skill) => skill.group === group)
+      .map((skill) => {
+        const words = `${skill.name} ${strip(skill.line)} ${strip(skill.situation)}`.toLowerCase();
+        const here = skill.name === current ? ' aria-current="page"' : '';
+        return `<a class="sk" href="${skill.name}.html" data-words="${esc(words)}"${here}>${shown(skill)}</a>`;
+      });
+    return `<div class="group"><p>${esc(group)}</p>${links.join('')}</div>`;
+  });
+  return `<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>${title}</title>
+<style>${style}</style>
+<body>
+<div class="frame">
+<nav class="side" aria-label="Skills">
+<a class="home" href="index.html">${esc(site.title)}</a>
+<input id="filter" type="search" placeholder="Filter by name or situation" aria-label="Filter skills" autocomplete="off">
+${groups.join('\n')}
+<p id="none" class="quiet" hidden>No skill matches.</p>
+</nav>
+<main>${main}</main>
+</div>
+<script>${script}</script>
+`;
+}
+
+const style = `
+:root{--bg:#fbfcfb;--pane:#f1f4f2;--ink:#14201a;--quiet:#5a6a62;--line:#d8dfdb;--accent:#0a6a4f;--soft:#e0efe8}
+@media(prefers-color-scheme:dark){:root{--bg:#111815;--pane:#18211d;--ink:#e4ece8;--quiet:#95a69d;--line:#2b3832;--accent:#5fcba5;--soft:#1b352b}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit;text-decoration-color:var(--line);text-underline-offset:3px}a:hover{color:var(--accent);text-decoration-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+code,.sk{font-family:ui-monospace,"Cascadia Code",Menlo,Consolas,monospace;font-size:.93em}code{background:var(--pane);padding:.1em .35em;border-radius:3px}
+h1,h1.sk{font-size:2rem;line-height:1.15;margin:0}h2{font-size:1.2rem;margin:2.2rem 0 .6rem}h3{font-size:1rem;margin:1.6rem 0 .4rem}
+ul,ol{padding-left:1.2rem}li{margin:.35rem 0}.quiet{color:var(--quiet)}
+.table{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:1rem 0}th{text-align:left;font-size:.85rem;color:var(--quiet);font-weight:600}th,td{padding:.5rem .8rem .5rem 0;border-bottom:1px solid var(--line);vertical-align:top}
+.frame{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.side{background:var(--pane);border-right:1px solid var(--line);padding:1.4rem 1rem 3rem;position:sticky;top:0;height:100vh;overflow:auto;font-size:.92rem}
+.side .home{display:block;font-weight:700;font-size:1.1rem;text-decoration:none;padding:0 .5rem}
+.side input{width:100%;margin:1rem 0 .4rem;font:inherit;padding:.45rem .6rem;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink)}
+.side .group p{margin:1.1rem 0 .2rem;padding:0 .5rem;color:var(--quiet);font-size:.82rem}
+.side a.sk{display:block;text-decoration:none;padding:.16rem .5rem;border-radius:4px}
+.side a[aria-current]{background:var(--soft);color:var(--accent);font-weight:600}
+.side #none{padding:0 .5rem}
+main{padding:3rem clamp(1.2rem,4vw,4rem) 5rem;max-width:1080px;min-width:0}
+.lead{font-size:1.1rem;color:var(--quiet);max-width:65ch}
+.band{display:grid;grid-template-columns:15rem 1fr;gap:2rem;border-top:1px solid var(--line);padding:1.4rem 0}.band h2{margin:0 0 .3rem}.band>div>p{margin:0;color:var(--quiet);font-size:.93rem}
+.row{display:grid;grid-template-columns:11rem 1fr;gap:1rem;padding:.4rem 0;text-decoration:none}.row .sk{font-weight:600}.row span:last-child{color:var(--quiet)}.row:hover .sk{text-decoration:underline}
+.page{display:grid;grid-template-columns:minmax(0,1fr) 12rem;gap:3rem}article{max-width:70ch}.crumb{margin:0 0 .3rem;color:var(--quiet);font-size:.9rem}
+.rail{font-size:.88rem;position:sticky;top:2rem;align-self:start}.rail h3{font-size:.82rem;color:var(--quiet);margin:1.4rem 0 .3rem;font-weight:600}.rail a,.rail .sk{display:block;padding:.12rem 0;text-decoration:none}.rail a:hover{text-decoration:underline}
+.judge ol{list-style:none;counter-reset:check;padding:0;margin:0}.judge li{counter-increment:check;display:grid;grid-template-columns:2rem 1fr;margin:0;padding:.55rem 0;border-top:1px solid var(--line)}.judge li:before{content:counter(check);color:var(--accent);font-weight:700}
+.steps{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem}
+`;
+
+const script = `
+const filter = document.getElementById('filter');
+const groups = [...document.querySelectorAll('.side .group')];
+const none = document.getElementById('none');
+function apply() {
+  const words = filter.value.toLowerCase().split(/\\s+/).filter(Boolean);
+  let shown = 0;
+  for (const group of groups) {
+    let count = 0;
+    for (const link of group.querySelectorAll('a')) {
+      link.hidden = !words.every((word) => link.dataset.words.includes(word));
+      if (!link.hidden) count += 1;
+    }
+    group.hidden = words.length > 0 && count === 0;
+    shown += count;
+  }
+  none.hidden = words.length === 0 || shown > 0;
+}
+filter.addEventListener('input', apply);
+filter.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') document.querySelector('.side .group a:not([hidden])')?.click();
+  if (event.key === 'Escape') { filter.value = ''; apply(); }
+});
+addEventListener('keydown', (event) => {
+  if (event.key === '/' && document.activeElement !== filter) { event.preventDefault(); filter.focus(); }
+});
+apply();
+`;
+
+function refuse(message) {
+  console.error(`site: ${message}`);
+  process.exit(2);
+}
+
+main(process.argv.slice(2));
