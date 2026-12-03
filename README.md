@@ -18,6 +18,7 @@ When taking an idea to a merged change: settle what is wanted, write down what w
 When what is wanted, what a word means or which rule holds is still open.
 
 - [challenge-goal](pages/challenge-goal.md): tests whether a request is the right problem, checking each claim it rests on against the project, and answers proceed, change or drop.
+- [define-terms](pages/define-terms.md): settles what a project word means and records it in the glossary, after showing every place the project already uses the word differently and asking you to confirm.
 
 ## Find out
 
