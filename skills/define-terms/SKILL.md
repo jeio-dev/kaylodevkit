@@ -44,7 +44,7 @@ A word with many hits that plainly mean something else (`user` as a login, every
 
 Leave every use as it is, even an obvious rename. Fixing them is a separate change, for the user to ask for.
 
-Ends when every hit is marked or counted, and this list is shown in the conversation before anything is written.
+Ends when every hit is marked or counted, and the list is in a message you have sent. Send it now, before any file is written: the user sees the uses first, then the entry.
 
 ## 4. Settle the meaning
 
@@ -59,7 +59,9 @@ Ends when the user has chosen the meaning, or the question is returned and nothi
 
 ## 5. Write the entry
 
-Write it in the glossary from step 1, in the format in [entry.md](entry.md). Create the file now if it is missing. If the term already has an entry, rewrite that entry in place, so the file never holds two meanings for one word.
+If the list of uses is not yet in a message you have sent, send it first.
+
+Write the entry in the glossary from step 1, in the format in [entry.md](entry.md). Create the file now if it is missing. If the term already has an entry, rewrite that entry in place, so the file never holds two meanings for one word.
 
 Change no other file. Commit nothing: the glossary edit stays in the working tree for the user, or the next change built on it, to commit.
 
