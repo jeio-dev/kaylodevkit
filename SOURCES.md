@@ -49,6 +49,21 @@ A quote from a source outside Upstream is listed in a further field, **Quotes**.
 - **Differs**: it lists each claim the idea depends on as supported, contradicted (quoting the line, with its place) or only asserted, then gives one answer: proceed, change or drop.
 - **Left out**: issue-tracker mechanics and the format of the brief written after a decision, since this skill saves nothing and hands its result back. Rounds of questions to the user and their formatting, since this skill asks nothing and questioning belongs to another guide. Glossary and decision-record writing, racing several models against each other, repository hardening, code explanation, work planning, fixed counts for vocabulary, re-explaining the agent's own message and benchmark-specific measurement advice, since they serve other jobs.
 
+### prototype-idea
+
+- **Label**: Combined
+- **From**: Pocock at `fe3b143`: `skills/engineering/prototype/SKILL.md` with its `LOGIC.md`, `UI.md` and `agents/openai.yaml`, `docs/engineering/prototype.md`, the ticket-kinds section of `skills/engineering/wayfinder/SKILL.md`, the main flow and skill list of `skills/engineering/ask-matt/SKILL.md`, the feedback-loop list and cleanup checklist of `skills/engineering/diagnosing-bugs/SKILL.md`, and the lines on prototypes in `skills/engineering/to-spec/SKILL.md`, `skills/engineering/to-tickets/SKILL.md`, `docs/engineering/wayfinder.md` and `docs/engineering/research.md`. pstack at `4d5593e`: `pstack/skills/poteto-mode/playbooks/prototype.md`, `pstack/skills/sharpen/SKILL.md`, `pstack/skills/principle-exhaust-the-design-space/SKILL.md`, `pstack/skills/principle-experience-first/SKILL.md`, the routing triggers of `pstack/skills/poteto-mode/SKILL.md`, a line of `pstack/skills/poteto-mode/playbooks/multi-phase-plan.md`, a line of `pstack/skills/interrogate/SKILL.md`, and the prototype parts of `pstack/docs/guide/04-design.md` and `10-recipes-and-pitfalls.md`.
+- **Took**:
+  - Build one only for a specific open question, written where a reader sees it; a question too big for one sitting is split (Pocock, pstack).
+  - Split questions into how something behaves and how it looks, since each needs a different artifact; when the kind is unclear, guess from nearby code and write the guess down (Pocock, pstack).
+  - Settle by experiment what an experiment can settle, and leave to the user only matters of taste or direction that no run decides (pstack).
+  - Not for finding why existing code misbehaves, and not once the design is agreed (Pocock).
+  - For a look, build options that differ in structure, not colour or wording, placed in real content and volume; for a behavior, the smallest script that exercises it (Pocock, pstack).
+  - Speed over quality, state in memory, writes pointed at stand-ins, and the code kept apart and named so a passer-by sees it is a prototype (Pocock, pstack).
+  - Check by watching on the surface the decision lives on, and report the evidence with a plain statement that the code is disposable (pstack).
+- **Differs**: it lists what was faked (data, services, timing, errors, scale) and, for each, what stays open because of it; it also treats its own answer as untrusted, so a run it could not watch leaves the answer open.
+- **Left out**: the account of Pocock's earlier versions, and its planning-map ticket labels, session-transfer and routing skills, since they belong to that workflow. Framework-specific calls and samples, since the Kit is not tied to a stack. pstack's mode machinery and the rest of its prompt-rewriting skill, since they serve other jobs. Rules for the shape of the logic module, scripted scenario tabs, a switch with a URL parameter and arrow keys, a board of references to choose directions from, screenshots of each alternative, a side branch kept for later reruns, and pasting the prototype's output into a later spec, since this skill returns a result and leaves the code apart and disposable. The debugging skill's harness and cleanup checklist, since they serve finding faults in built code.
+
 ### writing-guidance
 
 - **Label**: Combined
