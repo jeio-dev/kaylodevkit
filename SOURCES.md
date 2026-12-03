@@ -49,6 +49,22 @@ A quote from a source outside Upstream is listed in a further field, **Quotes**.
 - **Differs**: it lists each claim the idea depends on as supported, contradicted (quoting the line, with its place) or only asserted, then gives one answer: proceed, change or drop.
 - **Left out**: issue-tracker mechanics and the format of the brief written after a decision, since this skill saves nothing and hands its result back. Rounds of questions to the user and their formatting, since this skill asks nothing and questioning belongs to another guide. Glossary and decision-record writing, racing several models against each other, repository hardening, code explanation, work planning, fixed counts for vocabulary, re-explaining the agent's own message and benchmark-specific measurement advice, since they serve other jobs.
 
+### follow-code
+
+- **Label**: Combined
+- **From**: pstack at `4d5593e`: `pstack/skills/how/SKILL.md`, `pstack/skills/blast-radius/SKILL.md`, `pstack/skills/why/SKILL.md`, `pstack/skills/figure-it-out/SKILL.md`, `pstack/skills/in-your-own-words/SKILL.md`, `pstack/skills/poteto-mode/playbooks/investigation.md`, and `pstack/docs/guide/03-understand.md`. Pocock at `fe3b143`: `skills/engineering/research/SKILL.md` with `docs/engineering/research.md`, and `skills/productivity/wait-what/SKILL.md`.
+- **Took**:
+  - Tracing is read-only: it explains how the code works and stops, and a needed change is a separate task (pstack).
+  - Every claim cites a real file and line; never invent a caller or an API (pstack).
+  - Follow more than calls by name: data handed through responses, columns, files and flags, and when each step runs (pstack).
+  - A search that finds nothing is still a result, and is reported (pstack).
+  - An explanation that reads well can still be wrong, so recheck the one or two facts the answer rests on (pstack).
+  - Say how a vague question was read and carry on instead of stopping to ask (pstack).
+  - Read the project's glossary first, so the project's own names are used (Pocock).
+  - Keep the question narrow and answer that question; prefer the code or source that owns a claim over write-ups about it (Pocock).
+- **Differs**: it marks every step of the trace as read, with file and line, or inferred, with what it rests on, and lists where the path could not be followed, even when there are none.
+- **Left out**: Explanations for a newcomer, diagrams, history of why the code was built so, impact of a change and recommendations between options, since this skill returns how the code runs now and judges nothing. Running code, profilers and trace analysis, since this skill reads only. Reducing large data through a helper agent, and the confidence ladder from asserted to seen running, since the read or inferred mark replaces it. Teaching mechanics, bug diagnosis, architecture review, pull request writing, research note storage and running several models on one question, since they serve other jobs.
+
 ### writing-guidance
 
 - **Label**: Combined

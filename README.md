@@ -23,6 +23,8 @@ When what is wanted, what a word means or which rule holds is still open.
 
 When a decision waits on a fact: how the code works, why it is so, what a source says, or what trying it shows.
 
+- [follow-code](pages/follow-code.md): traces how existing code runs now, marking each step read (with its line) or inferred, and listing where the path could not be followed.
+
 ## Shape it
 
 When the form is in question: of one part, of the whole, or of how it copes when running.
