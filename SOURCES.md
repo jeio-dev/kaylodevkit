@@ -81,6 +81,23 @@ A quote from a source outside Upstream is listed in a further field, **Quotes**.
 - **Differs**: it refuses to clear a text for release without runs both with and without it, and after a second tie it advises cutting the text or merging it into a neighbor instead of more testing, leaving that to the user.
 - **Left out**: Cursor's own tools and paths, and racing several models with a judge from another family, since the Kit is for Claude Code and is tested with `claude plugin eval`. Descriptions that list several situations, a fixed layout for skills that drive an app, and opening a pull request as the last step, since a Kit description is one line and a skill is a plain `SKILL.md`.
 
+### define-terms
+
+- **Label**: Adapted
+- **From**: Pocock at `fe3b143`: `skills/engineering/domain-modeling/SKILL.md` with its `GLOSSARY-FORMAT.md`, `docs/engineering/domain-modeling.md`, `skills/engineering/grill-with-docs/SKILL.md`, `skills/productivity/teach/GLOSSARY-FORMAT.md` and `skills/in-progress/perfect-docs/SKILL.md`. pstack at `4d5593e`: `pstack/skills/technical-writing/SKILL.md` and `pstack/skills/blast-radius/SKILL.md`.
+- **Took**:
+  - When a word is used differently from its recorded entry, or is vague or stands for several things, stop and ask which meaning is meant, offering precise replacements (Pocock).
+  - Where the code can answer, read it instead of asking (Pocock).
+  - Do not invent vocabulary for the user: the meaning is theirs to choose (Pocock).
+  - One or two sentences per entry, saying what the thing is and not what it does; take a side and record the other words as words to avoid; mark another defined term inside a definition; only words with a meaning of this project's own (Pocock).
+  - Fix an entry in place when understanding improves, so no outdated entry stays (Pocock).
+  - The glossary holds terms and nothing else, and is created only when the first term is ready (Pocock).
+  - A repository with several areas keeps one glossary per area, with an index saying where each lives (Pocock).
+  - One name per thing, one meaning per name, and the real symbol or file name rather than a paraphrase (pstack).
+  - A plain text search finds only the obvious uses; look in names inside code, comments, docs, schemas and config, count an empty search as a result, and cite only real files and lines (pstack).
+- **Differs**: before recording, it lists where the project uses the word or a rejected synonym, flags the uses that break the definition, leaves them as they are, and always stops to ask before writing, even when the request gave the meaning.
+- **Left out**: the decision-record half of its main source and its numbering and templates, since that is a separate job. Install wiring, folder layouts and migration from an older glossary file name, since they belong to one collection. Checks of changed documentation pages, rephrasing replies in a glossary's words, lists of words to cut from prose, and modelling domain rules in types, since they serve other jobs.
+
 ## Shared file paths
 
 The paths `docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md`, `GLOSSARY.md`, `GLOSSARY-MAP.md` and `.scratch/` are shared with Pocock's skills and kept for compatibility.
