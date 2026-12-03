@@ -178,6 +178,28 @@ A quote from a source outside Upstream is listed in a further field, **Quotes**.
 - **Differs**: it sets every state against every event in a table with no empty cell, each cell citing the rule and where it was agreed, the line of code that decides it, or "nobody decided"; where a rule and the code disagree both are cited, and each undecided cell becomes a question that it does not answer itself.
 - **Left out**: proof charts, diagram rendering and styling, and the setup, options and run details of a particular checker, since they serve one tool. Searching every ordering of steps within a bound, shortest paths to a broken rule and checking that a check can fail, since the table is made by reading and not by running a model. Choosing between a state machine and plain functions, merging states to keep a picture small, and the screen part of the prototype skill, since they are about design and not about rules. Throwaway-branch workflow, glossary and decision-record layout and numbering, and questionnaire header fields, since they belong to other jobs. Suggested answers beside each question, since this skill answers none of them. Generating project-local verification skills, since that is a separate job.
 
+### interview
+
+- **Label**: Adapted
+- **From**: Pocock at `fe3b143`: `skills/productivity/grilling/SKILL.md`, `skills/productivity/to-questionnaire/SKILL.md`, `skills/productivity/grill-me/SKILL.md`, `skills/engineering/grill-with-docs/SKILL.md`, `skills/engineering/wayfinder/SKILL.md`, `skills/in-progress/loop-me/SKILL.md`, `skills/productivity/wait-what/SKILL.md`, the docs pages `docs/productivity/grilling.md`, `docs/productivity/to-questionnaire.md`, `docs/productivity/grill-me.md` and `docs/engineering/grill-with-docs.md`, and `.out-of-scope/question-limits.md` and `.out-of-scope/native-question-tool.md`. pstack at `4d5593e`: `pstack/skills/` `interrogate`, `sharpen`, `poteto-mode` (with its `playbooks/multi-phase-plan.md`), `automate-me`, `principle-never-block-on-the-human`, `principle-attack-the-premise`, `in-your-own-words`, `reframe`, `figure-it-out` and `architect` (each `SKILL.md`), `pstack/docs/guide/03-understand.md`, `advisor/agents/advisor-subagent.md` and `cursor-team-kit/skills/workflow-from-chats/SKILL.md`.
+- **Took**:
+  - The agent finds facts and the user makes every decision: whatever the files, tools or web can answer is looked up, never asked (Pocock).
+  - The agent never answers its own question for the user; a session nobody answered holds only the agent's opinion, which is easiest to lose when another skill runs the questioning as one step (Pocock).
+  - Treat the subject as decisions that hang on earlier ones, and ask only what can be asked now without guessing an answer not yet given; send those together, numbered so the reply can be by number, and work out again what can be asked after each answer (Pocock).
+  - When the answers interact after all, the user says so and that part is reopened (Pocock).
+  - When only one pass is likely, put the most important question first (Pocock).
+  - Every question carries the agent's recommended answer, worded so that agreeing means taking it, and each question holds one idea (Pocock).
+  - A recommendation is a judgment, not approval; give one choice, and where two are close say so and name what tips it (pstack).
+  - Say what each claim rests on, keeping what was checked apart from what was assumed (pstack).
+  - A user who agrees with everything is the main risk, and "I don't know" is a valid answer (Pocock).
+  - When a quick run or a throwaway could settle a choice, run it; ask the person only what no test can settle, such as how something should feel (pstack and Pocock).
+  - When what the user said conflicts with other evidence, ask before writing anything down (pstack).
+  - A word the user uses may clash with how the project already uses it; challenge it (Pocock).
+  - The session ends when every dependent decision is reached and nothing is left assumed without being said (Pocock).
+  - Later write-ups soften precise answers such as orderings, negatives and numbers, so check any write-up against the answers actually given (Pocock).
+- **Differs**: each recommendation gives its ground or says it is preference; two answers that clash are quoted back, both, for the user to settle; and "I don't know" stays open and is listed as open at the end, never turned into a decision.
+- **Left out**: issue-tracker mechanics for planning across sessions (labels, claiming items, blocking links, parallel sessions), since they are tracker plumbing and not the act of questioning. Adversarial code review, prompt rewriting, playbook design and type sketching, since they are other jobs; only the split between what a test can settle and what is taste was kept. Per-role model selection and setup files, since they are configuration. The questionnaire's exact template, headings and file name, since they are format detail for a separate hand-off document. Wrapper skills that only load another skill, invocation flags and agent metadata files, since they are packaging. Glossary file layout for several contexts and the workflow vocabulary of one other skill, since they belong to those skills. Advice to turn off a harness's plan mode, since it is tied to one harness.
+
 ## Shared file paths
 
 The paths `docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md`, `GLOSSARY.md`, `GLOSSARY-MAP.md` and `.scratch/` are shared with Pocock's skills and kept for compatibility.
