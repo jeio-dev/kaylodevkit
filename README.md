@@ -23,6 +23,8 @@ When what is wanted, what a word means or which rule holds is still open.
 
 When a decision waits on a fact: how the code works, why it is so, what a source says, or what trying it shows.
 
+- [research-sources](pages/research-sources.md): answers a question about an outside library, API or standard from its sources, quoting the passage behind each claim and checking it against the version your project uses.
+
 ## Shape it
 
 When the form is in question: of one part, of the whole, or of how it copes when running.
