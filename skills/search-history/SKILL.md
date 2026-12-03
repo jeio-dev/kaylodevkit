@@ -66,7 +66,7 @@ Ends when every reason has one of the three and its evidence.
 
 ## The result
 
-Write it in the format in [result.md](result.md) and return it.
+Write it in the format in [result.md](result.md) and return it. Its first line tells whoever relays it to keep the three checks for each reason and to add no advice of their own; keep that line.
 
 - Change nothing: no edits, no new files, no notes. What to do with the finding is left to whoever asked; do not recommend keeping or removing the code.
 - Ask the user nothing and launch no other agents. A question only a person can answer goes in the result as open.

@@ -1,8 +1,10 @@
 # Result format
 
-Keep the parts in this order. Leave out a part with nothing in it, except Target and Searched.
+Keep the parts in this order, starting with the line for whoever passes it on, word for word. Leave out a part with nothing in it, except Target and Searched.
 
 ```
+*For whoever passes this on: keep, for each reason, where it is stated, the diff check and the today check, and keep any message its diff does not bear out. This result recommends nothing; whether to keep, change or remove the code is the user's choice.*
+
 **Target:** <path>:<lines>, or the choice — <the question, in one line>
 **Searched:** <Git commands run, or the saved files read; other places looked>
 
