@@ -49,6 +49,22 @@ A quote from a source outside Upstream is listed in a further field, **Quotes**.
 - **Differs**: it lists each claim the idea depends on as supported, contradicted (quoting the line, with its place) or only asserted, then gives one answer: proceed, change or drop.
 - **Left out**: issue-tracker mechanics and the format of the brief written after a decision, since this skill saves nothing and hands its result back. Rounds of questions to the user and their formatting, since this skill asks nothing and questioning belongs to another guide. Glossary and decision-record writing, racing several models against each other, repository hardening, code explanation, work planning, fixed counts for vocabulary, re-explaining the agent's own message and benchmark-specific measurement advice, since they serve other jobs.
 
+### record-choice
+
+- **Label**: Adapted
+- **From**: Pocock at `fe3b143`: `skills/engineering/domain-modeling/SKILL.md` with its `ADR-FORMAT.md`, `docs/engineering/domain-modeling.md`, `skills/engineering/triage/OUT-OF-SCOPE.md`, `skills/engineering/grill-with-docs/SKILL.md` and `skills/productivity/grilling/SKILL.md`. pstack at `4d5593e`: `pstack/skills/show-me-your-work/SKILL.md` with its `references/decision-log-template.tsv`, and `pstack/skills/why/SKILL.md`.
+- **Took**:
+  - A choice earns a record only when undoing it would cost real effort, a later reader would be puzzled without the backstory, and there were real options; if any test fails, write nothing. "Not now" is a postponement, not a decision (Pocock).
+  - Keep a record short: the situation, the choice and the reasons, with further parts only where they earn their place (Pocock).
+  - One numbered file per decision, numbered one above the highest existing, in a folder created at the first record (Pocock).
+  - Read the existing records by meaning before writing, and say openly when the choice goes against one (Pocock).
+  - Facts are looked up; choices that are the user's are asked, and waited for (Pocock).
+  - Every claim carries a pointer to what shows it, and an earlier entry that is replaced is marked, not erased (pstack).
+  - Write each entry as you would tell a colleague: concrete words, no labels for principles (pstack).
+  - A record may name the condition under which to look at the choice again (Pocock, from a project's own shipping record).
+- **Differs**: each reason traces to the user's words or a file, and a missing one is asked for, never composed; every record says what would reopen the choice.
+- **Left out**: the glossary half of Pocock's counterpart, the architecture-review report, a status field, deleting superseded records, records of turned-down feature requests and learning records, since they serve other jobs or go stale. pstack's tab-separated session log, its helper script, its cross-vendor review of the log and its append-only audit, since they serve long unattended runs and not a record kept in the project.
+
 ### writing-guidance
 
 - **Label**: Combined

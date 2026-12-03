@@ -18,6 +18,7 @@ When taking an idea to a merged change: settle what is wanted, write down what w
 When what is wanted, what a word means or which rule holds is still open.
 
 - [challenge-goal](pages/challenge-goal.md): tests whether a request is the right problem, checking each claim it rests on against the project, and answers proceed, change or drop.
+- [record-choice](pages/record-choice.md): decides whether a settled choice deserves a decision record, and writes one in which every reason is yours or a file's and a missing reason is asked for.
 
 ## Find out
 
