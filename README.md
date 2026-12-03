@@ -26,6 +26,7 @@ When what is wanted, what a word means or which rule holds is still open.
 When a decision waits on a fact: how the code works, why it is so, what a source says, or what trying it shows.
 
 - [follow-code](pages/follow-code.md): traces how existing code runs now, marking each step read (with its line) or inferred, and listing where the path could not be followed.
+- [prototype-idea](pages/prototype-idea.md): builds throwaway code to answer one question by trying it, and lists what it faked and what stays open because of that.
 - [research-sources](pages/research-sources.md): answers a question about an outside library, API or standard from its sources, quoting the passage behind each claim and checking it against the version your project uses.
 - [search-history](pages/search-history.md): finds why code or a choice is the way it is, checks each stated reason against its commit's diff, and says whether it still holds today.
 
