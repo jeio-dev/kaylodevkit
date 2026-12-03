@@ -24,6 +24,8 @@ When what is wanted, what a word means or which rule holds is still open.
 
 When a decision waits on a fact: how the code works, why it is so, what a source says, or what trying it shows.
 
+- [search-history](pages/search-history.md): finds why code or a choice is the way it is, checks each stated reason against its commit's diff, and says whether it still holds today.
+
 ## Shape it
 
 When the form is in question: of one part, of the whole, or of how it copes when running.
