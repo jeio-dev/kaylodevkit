@@ -162,6 +162,22 @@ A quote from a source outside Upstream is listed in a further field, **Quotes**.
 - **Differs**: before recording, it lists where the project uses the word or a rejected synonym, flags the uses that break the definition, leaves them as they are, and always stops to ask before writing, even when the request gave the meaning.
 - **Left out**: the decision-record half of its main source and its numbering and templates, since that is a separate job. Install wiring, folder layouts and migration from an older glossary file name, since they belong to one collection. Checks of changed documentation pages, rephrasing replies in a glossary's words, lists of words to cut from prose, and modelling domain rules in types, since they serve other jobs.
 
+### stress-rules
+
+- **Label**: Combined
+- **From**: Pocock at `fe3b143`: `skills/engineering/domain-modeling/SKILL.md` with its `GLOSSARY-FORMAT.md` and `ADR-FORMAT.md`, `docs/engineering/domain-modeling.md`, `skills/engineering/prototype/SKILL.md` with its `LOGIC.md`, `docs/engineering/prototype.md`, `skills/productivity/grilling/SKILL.md`, `skills/engineering/grill-with-docs/SKILL.md` and `skills/productivity/to-questionnaire/SKILL.md`. pstack at `4d5593e`: `pstack/skills/statechart/SKILL.md` with the first part of its `references/render.md` and a sample report from its test corpus, `pstack/skills/principle-model-the-domain/SKILL.md`, `pstack/skills/create-formal-verification-skill/SKILL.md`, and the verification and statechart sections of `pstack/docs/guide/06-verify-and-ship.md`.
+- **Took**:
+  - The people who own the behavior state the rules in their own words, and each rule is kept as one plain sentence (pstack).
+  - A rule the design breaks stays reported as broken; it is never softened or dropped so that the check passes (pstack).
+  - Make up concrete cases that force the owner to say where one idea ends and the next begins, including an awkward one and an attempt at something that ought to be refused (Pocock).
+  - Name states by what the owner sees or cares about, and events by what happens to them, not by code identifiers (pstack).
+  - A state with no way out looks like a hang, so a true dead end has to show up and an intended one be marked as intended (pstack).
+  - When the owner says how something works, read the code; if the two disagree, ask which one is right before changing either (Pocock).
+  - Every part of the model traces to code a reviewer can open (pstack).
+  - Facts the agent can look up are its own job; choices go to the person. Questions carry one idea each (Pocock).
+- **Differs**: it sets every state against every event in a table with no empty cell, each cell citing the rule and where it was agreed, the line of code that decides it, or "nobody decided"; where a rule and the code disagree both are cited, and each undecided cell becomes a question that it does not answer itself.
+- **Left out**: proof charts, diagram rendering and styling, and the setup, options and run details of a particular checker, since they serve one tool. Searching every ordering of steps within a bound, shortest paths to a broken rule and checking that a check can fail, since the table is made by reading and not by running a model. Choosing between a state machine and plain functions, merging states to keep a picture small, and the screen part of the prototype skill, since they are about design and not about rules. Throwaway-branch workflow, glossary and decision-record layout and numbering, and questionnaire header fields, since they belong to other jobs. Suggested answers beside each question, since this skill answers none of them. Generating project-local verification skills, since that is a separate job.
+
 ## Shared file paths
 
 The paths `docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md`, `GLOSSARY.md`, `GLOSSARY-MAP.md` and `.scratch/` are shared with Pocock's skills and kept for compatibility.
