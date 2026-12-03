@@ -33,6 +33,22 @@ Each skill has one entry, in this form:
 
 A quote from a source outside Upstream is listed in a further field, **Quotes**. Entries hold no project names and no paths from the private vault.
 
+### challenge-goal
+
+- **Label**: Combined
+- **From**: Pocock at `fe3b143`: `skills/engineering/triage/SKILL.md` with its `AGENT-BRIEF.md` and `OUT-OF-SCOPE.md`, `docs/engineering/triage.md`, `skills/productivity/grilling/SKILL.md`, `skills/productivity/grill-me/SKILL.md`, `skills/engineering/grill-with-docs/SKILL.md`, `skills/productivity/wait-what/SKILL.md`, `skills/engineering/domain-modeling/SKILL.md`, `docs/productivity/grilling.md` and `docs/productivity/grill-me.md`. pstack at `4d5593e`: `pstack/skills/` `in-your-own-words`, `reframe`, `sharpen`, `principle-attack-the-premise`, `interrogate`, `why`, `how`, `arena`, `figure-it-out`, `correct`, `principle-redesign-from-first-principles`, `principle-foundational-thinking` and `principle-explain-the-number` (each `SKILL.md`), parts of `pstack/skills/poteto-mode/SKILL.md` and its `playbooks/investigation.md`, and parts of `pstack/docs/guide/02-poteto-mode.md`, `08-principles.md` and `10-recipes-and-pitfalls.md`.
+- **Took**:
+  - Say the goal back before any work, apart from the fix the request names; when a request fits several problems, list them with what tells them apart and pick the likeliest, saying why (pstack).
+  - Test a request's central claims against the project before discussing them, with a small set of results, and treat too little detail as an open question rather than a guess (Pocock).
+  - Look for whether the thing asked for already exists, searching by meaning, and whether the same idea was turned down before, showing the earlier reason (Pocock).
+  - Compare what the request says the system does with what the code does (Pocock).
+  - Keep what a source shows apart from inferences, and label inferences; finding nothing wrong is a valid result (pstack).
+  - Before trusting a measurement, rule out what else it could reflect (pstack).
+  - Look up facts yourself and leave only real choices to the person, written as what is settled plus a specific question (Pocock, pstack).
+  - End on exactly one outcome from a short fixed set, with its reason, and name the smallest change that meets the goal (Pocock, pstack).
+- **Differs**: it lists each claim the idea depends on as supported, contradicted (quoting the line, with its place) or only asserted, then gives one answer: proceed, change or drop.
+- **Left out**: issue-tracker mechanics and the format of the brief written after a decision, since this skill saves nothing and hands its result back. Rounds of questions to the user and their formatting, since this skill asks nothing and questioning belongs to another guide. Glossary and decision-record writing, racing several models against each other, repository hardening, code explanation, work planning, fixed counts for vocabulary, re-explaining the agent's own message and benchmark-specific measurement advice, since they serve other jobs.
+
 ### writing-guidance
 
 - **Label**: Combined

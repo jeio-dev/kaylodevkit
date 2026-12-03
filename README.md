@@ -17,6 +17,8 @@ When taking an idea to a merged change: settle what is wanted, write down what w
 
 When what is wanted, what a word means or which rule holds is still open.
 
+- [challenge-goal](pages/challenge-goal.md): tests whether a request is the right problem, checking each claim it rests on against the project, and answers proceed, change or drop.
+
 ## Find out
 
 When a decision waits on a fact: how the code works, why it is so, what a source says, or what trying it shows.
