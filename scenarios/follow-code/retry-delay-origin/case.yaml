@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: retry-delay-origin
+context:
+  scaffold_script: seed.sh

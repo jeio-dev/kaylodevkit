@@ -18,12 +18,17 @@ When taking an idea to a merged change: settle what is wanted, write down what w
 When what is wanted, what a word means or which rule holds is still open.
 
 - [challenge-goal](pages/challenge-goal.md): tests whether a request is the right problem, checking each claim it rests on against the project, and answers proceed, change or drop.
+- [define-terms](pages/define-terms.md): settles what a project word means and records it in the glossary, after showing every place the project already uses the word differently and asking you to confirm.
+- [record-choice](pages/record-choice.md): decides whether a settled choice deserves a decision record, and writes one in which every reason is yours or a file's and a missing reason is asked for.
 
 ## Find out
 
 When a decision waits on a fact: how the code works, why it is so, what a source says, or what trying it shows.
 
+- [follow-code](pages/follow-code.md): traces how existing code runs now, marking each step read (with its line) or inferred, and listing where the path could not be followed.
 - [prototype-idea](pages/prototype-idea.md): builds throwaway code to answer one question by trying it, and lists what it faked and what stays open because of that.
+- [research-sources](pages/research-sources.md): answers a question about an outside library, API or standard from its sources, quoting the passage behind each claim and checking it against the version your project uses.
+- [search-history](pages/search-history.md): finds why code or a choice is the way it is, checks each stated reason against its commit's diff, and says whether it still holds today.
 
 ## Shape it
 

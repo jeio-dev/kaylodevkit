@@ -49,6 +49,22 @@ A quote from a source outside Upstream is listed in a further field, **Quotes**.
 - **Differs**: it lists each claim the idea depends on as supported, contradicted (quoting the line, with its place) or only asserted, then gives one answer: proceed, change or drop.
 - **Left out**: issue-tracker mechanics and the format of the brief written after a decision, since this skill saves nothing and hands its result back. Rounds of questions to the user and their formatting, since this skill asks nothing and questioning belongs to another guide. Glossary and decision-record writing, racing several models against each other, repository hardening, code explanation, work planning, fixed counts for vocabulary, re-explaining the agent's own message and benchmark-specific measurement advice, since they serve other jobs.
 
+### follow-code
+
+- **Label**: Combined
+- **From**: pstack at `4d5593e`: `pstack/skills/how/SKILL.md`, `pstack/skills/blast-radius/SKILL.md`, `pstack/skills/why/SKILL.md`, `pstack/skills/figure-it-out/SKILL.md`, `pstack/skills/in-your-own-words/SKILL.md`, `pstack/skills/poteto-mode/playbooks/investigation.md`, and `pstack/docs/guide/03-understand.md`. Pocock at `fe3b143`: `skills/engineering/research/SKILL.md` with `docs/engineering/research.md`, and `skills/productivity/wait-what/SKILL.md`.
+- **Took**:
+  - Tracing is read-only: it explains how the code works and stops, and a needed change is a separate task (pstack).
+  - Every claim cites a real file and line; never invent a caller or an API (pstack).
+  - Follow more than calls by name: data handed through responses, columns, files and flags, and when each step runs (pstack).
+  - A search that finds nothing is still a result, and is reported (pstack).
+  - An explanation that reads well can still be wrong, so recheck the one or two facts the answer rests on (pstack).
+  - Say how a vague question was read and carry on instead of stopping to ask (pstack).
+  - Read the project's glossary first, so the project's own names are used (Pocock).
+  - Keep the question narrow and answer that question; prefer the code or source that owns a claim over write-ups about it (Pocock).
+- **Differs**: it marks every step of the trace as read, with file and line, or inferred, with what it rests on, and lists where the path could not be followed, even when there are none.
+- **Left out**: Explanations for a newcomer, diagrams, history of why the code was built so, impact of a change and recommendations between options, since this skill returns how the code runs now and judges nothing. Running code, profilers and trace analysis, since this skill reads only. Reducing large data through a helper agent, and the confidence ladder from asserted to seen running, since the read or inferred mark replaces it. Teaching mechanics, bug diagnosis, architecture review, pull request writing, research note storage and running several models on one question, since they serve other jobs.
+
 ### prototype-idea
 
 - **Label**: Combined
@@ -63,6 +79,55 @@ A quote from a source outside Upstream is listed in a further field, **Quotes**.
   - Check by watching on the surface the decision lives on, and report the evidence with a plain statement that the code is disposable (pstack).
 - **Differs**: it lists what was faked (data, services, timing, errors, scale) and, for each, what stays open because of it; it also treats its own answer as untrusted, so a run it could not watch leaves the answer open.
 - **Left out**: the account of Pocock's earlier versions, and its planning-map ticket labels, session-transfer and routing skills, since they belong to that workflow. Framework-specific calls and samples, since the Kit is not tied to a stack. pstack's mode machinery and the rest of its prompt-rewriting skill, since they serve other jobs. Rules for the shape of the logic module, scripted scenario tabs, a switch with a URL parameter and arrow keys, a board of references to choose directions from, screenshots of each alternative, a side branch kept for later reruns, and pasting the prototype's output into a later spec, since this skill returns a result and leaves the code apart and disposable. The debugging skill's harness and cleanup checklist, since they serve finding faults in built code.
+
+### record-choice
+
+- **Label**: Adapted
+- **From**: Pocock at `fe3b143`: `skills/engineering/domain-modeling/SKILL.md` with its `ADR-FORMAT.md`, `docs/engineering/domain-modeling.md`, `skills/engineering/triage/OUT-OF-SCOPE.md`, `skills/engineering/grill-with-docs/SKILL.md` and `skills/productivity/grilling/SKILL.md`. pstack at `4d5593e`: `pstack/skills/show-me-your-work/SKILL.md` with its `references/decision-log-template.tsv`, and `pstack/skills/why/SKILL.md`.
+- **Took**:
+  - A choice earns a record only when undoing it would cost real effort, a later reader would be puzzled without the backstory, and there were real options; if any test fails, write nothing. "Not now" is a postponement, not a decision (Pocock).
+  - Keep a record short: the situation, the choice and the reasons, with further parts only where they earn their place (Pocock).
+  - One numbered file per decision, numbered one above the highest existing, in a folder created at the first record (Pocock).
+  - Read the existing records by meaning before writing, and say openly when the choice goes against one (Pocock).
+  - Facts are looked up; choices that are the user's are asked, and waited for (Pocock).
+  - Every claim carries a pointer to what shows it, and an earlier entry that is replaced is marked, not erased (pstack).
+  - Write each entry as you would tell a colleague: concrete words, no labels for principles (pstack).
+  - A record may name the condition under which to look at the choice again (Pocock, from a project's own shipping record).
+- **Differs**: each reason traces to the user's words or a file, and a missing one is asked for, never composed; every record says what would reopen the choice.
+- **Left out**: the glossary half of Pocock's counterpart, the architecture-review report, a status field, deleting superseded records, records of turned-down feature requests and learning records, since they serve other jobs or go stale. pstack's tab-separated session log, its helper script, its cross-vendor review of the log and its append-only audit, since they serve long unattended runs and not a record kept in the project.
+
+### research-sources
+
+- **Label**: Combined
+- **From**: Pocock at `fe3b143`: `skills/engineering/research/SKILL.md` with its `agents/openai.yaml`, `docs/engineering/research.md` and `skills/productivity/teach/RESOURCES-FORMAT.md`, and parts of `skills/productivity/teach/SKILL.md` and `skills/engineering/wayfinder/SKILL.md`. pstack at `4d5593e`: `pstack/skills/` `reframe`, `blast-radius`, `why`, `how`, `teach`, `sharpen` and `figure-it-out` (each `SKILL.md`), `pstack/skills/poteto-mode/playbooks/investigation.md` and `pstack/docs/guide/03-understand.md`, and parts of `pstack/README.md`, `pstack/skills/poteto-help/SKILL.md`, `advisor/skills/advisor/SKILL.md` and `pstack/skills/maintain-verification-skill/SKILL.md`.
+- **Took**:
+  - Go to whoever owns the fact (the vendor's reference, the library's code, the standard) and follow a retelling back to it; ground the answer in what was read, not in the model's memory (Pocock).
+  - Open every source you cite and find the passage yourself; drop what cannot be confirmed; never invent a reference; a search that finds nothing is a result (pstack).
+  - Label guesses as guesses, and say plainly what the sources leave unanswered (pstack).
+  - Read a library as the project has it: the version it pins and any local patch (pstack).
+  - Outside facts hold on the day they were read, so a source's date matters (Pocock).
+  - Keep the question narrow, to one behavior or one version (Pocock); when it can be read several ways, list the readings with what tells them apart and take the likeliest (pstack).
+  - Spend the effort on the fact the decision turns on, and mention what the asker will need but did not ask (pstack).
+  - Gather facts and leave the decision to the asker; when the answer must last, write one file where the project keeps such notes (Pocock).
+  - Read in a fresh context, and a helper started by another agent does its own searching rather than handing the job on (Pocock); change nothing (pstack).
+- **Differs**: it quotes the passage behind each claim with its source, or marks the claim unsupported; it compares the version each passage describes with the one the project pins; and it shows sources that disagree side by side instead of picking one.
+- **Left out**: a kept list of trusted sources per topic, grading each fact by how far it was checked, settling facts by running code, asking several models, one agent per question, and ending on a recommendation with a trade-off table, since this skill answers one question from what can be quoted and leaves the choice to the asker. Planning-tool mechanics, storage policy for notes, course design, naming a problem, change impact analysis, reading the project's own code and history, explanation and style craft, and general workflows for large changes, since they serve other jobs.
+
+### search-history
+
+- **Label**: Adapted
+- **From**: pstack at `4d5593e`: `pstack/skills/why/SKILL.md` (the counterpart), `pstack/docs/guide/03-understand.md`, `pstack/skills/poteto-mode/playbooks/investigation.md`, `pstack/skills/` `teach`, `how`, `recall`, `principle-explain-the-number` and `no-comments` (each `SKILL.md`), `pstack/agents/comment-sicko.md`, and parts of `pstack/docs/guide/10-recipes-and-pitfalls.md`, `pstack/README.md`, `pstack/docs/guide/README.md` and `pstack/skills/poteto-help/`. Pocock at `fe3b143`: `docs/engineering/resolving-merge-conflicts.md`, `skills/engineering/research/SKILL.md`, and parts of `skills/engineering/diagnosing-bugs/SKILL.md`, `docs/engineering/diagnosing-bugs.md`, `docs/engineering/research.md` and `skills/engineering/improve-codebase-architecture/SKILL.md`.
+- **Took**:
+  - Find out why something exists before taking it out; questions of motive are kept apart from how the code behaves now (pstack).
+  - Only read, and end on an explanation: any fix is separate work (pstack).
+  - Answer from what was written when the change was made, not from motives read into today's code (pstack).
+  - Start at the change that brought the code in, then every later change that touched it, with the pull request's discussion (pstack).
+  - Look past commits to issues, tickets, design docs and the other places a reason may be written, and take each claim from the place that owns it (pstack, Pocock).
+  - Quote the authors' words with where they are, label inferences, list where you looked, and count "no reason was written" as a result (pstack).
+  - A comment that warns against removal is a lead to follow, not proof (pstack).
+  - Whoever reuses the result keeps its marks as written (pstack).
+- **Differs**: it compares each stated reason with that commit's diff, calls out a message the diff does not bear out, and says whether each reason still holds in today's code.
+- **Left out**: starting only when the user types it, since here it is a guide that Claude and other skills can start. Bisecting for when something broke, and the order of runtime and history questions, since finding faults belongs to another guide. Reading two sides of a merge conflict and the steps of a merge, since they apply only during a merge. Explaining for a learner, rebuilding context from past sessions, choosing files by how often they change, measurement practice and comment policy, since they serve other jobs.
 
 ### writing-guidance
 
@@ -79,6 +144,23 @@ A quote from a source outside Upstream is listed in a further field, **Quotes**.
   - Ask the user only what the project cannot show (pstack).
 - **Differs**: it refuses to clear a text for release without runs both with and without it, and after a second tie it advises cutting the text or merging it into a neighbor instead of more testing, leaving that to the user.
 - **Left out**: Cursor's own tools and paths, and racing several models with a judge from another family, since the Kit is for Claude Code and is tested with `claude plugin eval`. Descriptions that list several situations, a fixed layout for skills that drive an app, and opening a pull request as the last step, since a Kit description is one line and a skill is a plain `SKILL.md`.
+
+### define-terms
+
+- **Label**: Adapted
+- **From**: Pocock at `fe3b143`: `skills/engineering/domain-modeling/SKILL.md` with its `GLOSSARY-FORMAT.md`, `docs/engineering/domain-modeling.md`, `skills/engineering/grill-with-docs/SKILL.md`, `skills/productivity/teach/GLOSSARY-FORMAT.md` and `skills/in-progress/perfect-docs/SKILL.md`. pstack at `4d5593e`: `pstack/skills/technical-writing/SKILL.md` and `pstack/skills/blast-radius/SKILL.md`.
+- **Took**:
+  - When a word is used differently from its recorded entry, or is vague or stands for several things, stop and ask which meaning is meant, offering precise replacements (Pocock).
+  - Where the code can answer, read it instead of asking (Pocock).
+  - Do not invent vocabulary for the user: the meaning is theirs to choose (Pocock).
+  - One or two sentences per entry, saying what the thing is and not what it does; take a side and record the other words as words to avoid; mark another defined term inside a definition; only words with a meaning of this project's own (Pocock).
+  - Fix an entry in place when understanding improves, so no outdated entry stays (Pocock).
+  - The glossary holds terms and nothing else, and is created only when the first term is ready (Pocock).
+  - A repository with several areas keeps one glossary per area, with an index saying where each lives (Pocock).
+  - One name per thing, one meaning per name, and the real symbol or file name rather than a paraphrase (pstack).
+  - A plain text search finds only the obvious uses; look in names inside code, comments, docs, schemas and config, count an empty search as a result, and cite only real files and lines (pstack).
+- **Differs**: before recording, it lists where the project uses the word or a rejected synonym, flags the uses that break the definition, leaves them as they are, and always stops to ask before writing, even when the request gave the meaning.
+- **Left out**: the decision-record half of its main source and its numbering and templates, since that is a separate job. Install wiring, folder layouts and migration from an older glossary file name, since they belong to one collection. Checks of changed documentation pages, rephrasing replies in a glossary's words, lists of words to cut from prose, and modelling domain rules in types, since they serve other jobs.
 
 ## Shared file paths
 
