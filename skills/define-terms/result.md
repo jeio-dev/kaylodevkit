@@ -14,8 +14,8 @@ Keep the parts in this order. Leave out a part with nothing in it.
 - <word>: <count> uses meaning <something else>, left out of the list
 - no hits for <word> in <places searched>
 
-**Entry written**
-<the entry, as written>
+**Entry written** (or **Entry proposed**, when nothing is written yet)
+<the entry, as written or as proposed>
 
 **Left as they were:** the breaking uses above. Renaming them is a separate change.
 

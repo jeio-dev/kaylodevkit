@@ -7,12 +7,12 @@ description: Settles what a project term means and records it in the glossary, a
 
 One thing, one name; one name, one meaning. A word written in the glossary is no proof that the project uses it that way: check the uses before recording anything.
 
-The meaning is the user's to choose. Your part is to show where the project already disagrees with it, and to write it down.
+The meaning is the user's to choose. Your part is to show where the project already disagrees with it, ask, and then write it down. You always ask before writing, even when the request gave the meaning.
 
 ## 1. Find the glossary
 
 - If `GLOSSARY-MAP.md` is at the project root, read it and take the glossary it gives for the area the term belongs to. If the term could belong to more than one area, that is an open question for step 4.
-- Otherwise the glossary is `GLOSSARY.md` at the project root. If it is missing, it is created in step 5, not before.
+- Otherwise the glossary is `GLOSSARY.md` at the project root. If it is missing, it is created in step 5, after the user's answer, not before.
 
 Read any entry it has for the term or for the words the request names alongside it.
 
@@ -44,22 +44,27 @@ A word with many hits that plainly mean something else (`user` as a login, every
 
 Leave every use as it is, even an obvious rename. Fixing them is a separate change, for the user to ask for.
 
-Ends when every hit is marked or counted, and the list is in a message you have sent. Send it now, before any file is written: the user sees the uses first, then the entry.
+Ends when every hit is marked or counted.
 
-## 4. Settle the meaning
+## 4. Show the uses and ask
 
-The meaning is settled when the user gave it and the glossary is silent on the term, or the user said to replace what is there. Otherwise it is open:
+Always stop here and ask before writing anything, even when the user gave the whole meaning in the request. In the same message, in this order:
 
-- Offer two or three meanings, drawn from the uses found, each with which uses it would put in breach. Ask which one, then stop. Write nothing until the user answers.
-- In a fresh subagent, ask nothing. Return the open question with the list of uses, and write nothing.
+1. The list of uses from step 3.
+2. The entry you would write, with any part still open marked open.
+3. One question: whether to record it as it stands. When the meaning is open or clashes with what the glossary says, offer two or three meanings drawn from the uses found, each with which uses it would put in breach, and ask which one.
 
-The words to avoid are the ones the user gave, or none. Other names the search found for the same thing go in the result as a question, not into the entry.
+Other names the search found for the same thing, and any use that raises a point the request did not settle (what to call the half-way state, who counts), go in as questions. Do not decide them, and do not put them in the entry.
 
-Ends when the user has chosen the meaning, or the question is returned and nothing is written.
+Write no file in this turn: no glossary, and no other file. Then stop and wait for the answer.
+
+In a fresh subagent, ask the user nothing: return the list, the entry as proposed and the open question as the result, with nothing written.
+
+Ends when the message with the uses and the question is sent, and nothing has been written.
 
 ## 5. Write the entry
 
-If the list of uses is not yet in a message you have sent, send it first.
+Start when the user has answered. If the answer changes the meaning or the words to avoid, change the entry to match; if it leaves a point open, ask again and write nothing.
 
 Write the entry in the glossary from step 1, in the format in [entry.md](entry.md). Create the file now if it is missing. If the term already has an entry, rewrite that entry in place, so the file never holds two meanings for one word.
 
@@ -73,4 +78,4 @@ Write it in the format in [result.md](result.md).
 
 - Typed alone, give the result in the conversation and stop.
 - Called by another skill, hand the result back to it.
-- In a fresh subagent, ask the user nothing and launch no reviewers or other agents. Open questions go in the result.
+- In a fresh subagent, ask the user nothing and launch no reviewers or other agents. Open questions go in the result, and nothing is written.
