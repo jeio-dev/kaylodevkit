@@ -1,6 +1,6 @@
 ---
 name: research-sources
-description: Answers a question about an outside library, API, service or standard from its primary sources, quoting the passage behind each claim and checking it against the version the project uses. Use when a decision waits on docs or API facts; show its result to the user whole, quotes included.
+description: Answers a question about an outside library, API, service or standard from its primary sources, quoting the passage behind each claim and checking it against the version the project uses. Use when a decision waits on docs or API facts; show its result to the user whole, adding no claims before or after it.
 context: fork
 background: false
 ---
@@ -37,12 +37,12 @@ Ends when every source you will cite has been opened, with its owner, date and v
 
 ## 4. Answer claim by claim
 
-- **Quote**: give each claim the passage behind it, word for word, with its source named (path or URL, and section). Mark any trimming with "…". A claim with no passage, your own inferences included, is marked **unsupported**.
+- **Quote**: give each claim the passage behind it, word for word, with its source named (path or URL, and section). Mark any trimming with "…". A claim with no passage, your own inferences and arithmetic included, is marked **unsupported**, in that word.
 - **Version**: compare the version each passage describes with the project's. When they match, say so. When they differ, say both, then look for what holds for the project's version (the changelog, that version's docs, the installed code) and answer for that version. When either is unknown, say so, and that the claim may not hold for the project.
 - **Disagreement**: when sources disagree, show their passages side by side, each with its source, date and version. Then say what could explain the gap (versions, dates, a secondary source) and which fits the project, with the reason. When nothing settles it, leave it open. Never drop one source silently.
 - **Not found**: a question the sources do not answer stays open. Say which sources you read and that none answers it. A search that found nothing is a finding.
 
-Add what the asker did not ask but will need, such as a default or a change between versions that alters the answer.
+Add what the asker did not ask but will need, such as a default or a change between versions that alters the answer, under the same rule: a quote or the mark.
 
 Ends when every claim has its quote and source or the unsupported mark, every passage's version has been compared with the project's, and every question is answered or listed as open.
 
