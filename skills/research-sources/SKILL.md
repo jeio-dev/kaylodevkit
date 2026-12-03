@@ -1,6 +1,6 @@
 ---
 name: research-sources
-description: Answers a question about an outside library, API, service or standard from its primary sources, quoting the passage behind each claim and checking it against the version the project uses. Use when a decision waits on docs or API facts.
+description: Answers a question about an outside library, API, service or standard from its primary sources, quoting the passage behind each claim and checking it against the version the project uses. Use when a decision waits on docs or API facts; show its result to the user whole, quotes included.
 context: fork
 background: false
 ---
@@ -54,4 +54,4 @@ Write it in the format in [result.md](result.md) and return it.
 - Save nothing, unless the question says the answer must outlive this session, for a later session, a ticket or a spec. Then write the result to one Markdown file where the project keeps such notes, or a place you choose when it keeps none, and give the path in the result.
 - Ask the user nothing and launch no agents or reviewers. A question only a person can settle, or a source you could not reach, goes in the result as open.
 - Give the facts the decision needs; leave the decision to whoever asked.
-- Typed alone, report the result in the conversation and stop. Called by another skill, hand the result back to it.
+- Typed alone, the result is reported in the conversation whole, and nothing more is done. Called by another skill, hand the result back to it.

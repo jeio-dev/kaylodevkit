@@ -1,8 +1,10 @@
 # Result format
 
-Keep the parts in this order. Leave out a part with nothing in it, except Question, Project uses and Answer.
+Keep the parts in this order. Leave out a part with nothing in it, except the first line, Question, Project uses and Answer. The first line is for the session that receives the result, which otherwise tends to shorten it and drop the quotes.
 
 ```
+To whoever receives this: pass it on whole, every quote with its source, and add no claim of your own to it.
+
 **Question:** <one line; numbered when there are several>
 **Project uses:** <name> <version> (<path>:<line>) | unknown: looked in <places>
 
