@@ -49,6 +49,22 @@ A quote from a source outside Upstream is listed in a further field, **Quotes**.
 - **Differs**: it lists each claim the idea depends on as supported, contradicted (quoting the line, with its place) or only asserted, then gives one answer: proceed, change or drop.
 - **Left out**: issue-tracker mechanics and the format of the brief written after a decision, since this skill saves nothing and hands its result back. Rounds of questions to the user and their formatting, since this skill asks nothing and questioning belongs to another guide. Glossary and decision-record writing, racing several models against each other, repository hardening, code explanation, work planning, fixed counts for vocabulary, re-explaining the agent's own message and benchmark-specific measurement advice, since they serve other jobs.
 
+### search-history
+
+- **Label**: Adapted
+- **From**: pstack at `4d5593e`: `pstack/skills/why/SKILL.md` (the counterpart), `pstack/docs/guide/03-understand.md`, `pstack/skills/poteto-mode/playbooks/investigation.md`, `pstack/skills/` `teach`, `how`, `recall`, `principle-explain-the-number` and `no-comments` (each `SKILL.md`), `pstack/agents/comment-sicko.md`, and parts of `pstack/docs/guide/10-recipes-and-pitfalls.md`, `pstack/README.md`, `pstack/docs/guide/README.md` and `pstack/skills/poteto-help/`. Pocock at `fe3b143`: `docs/engineering/resolving-merge-conflicts.md`, `skills/engineering/research/SKILL.md`, and parts of `skills/engineering/diagnosing-bugs/SKILL.md`, `docs/engineering/diagnosing-bugs.md`, `docs/engineering/research.md` and `skills/engineering/improve-codebase-architecture/SKILL.md`.
+- **Took**:
+  - Find out why something exists before taking it out; questions of motive are kept apart from how the code behaves now (pstack).
+  - Only read, and end on an explanation: any fix is separate work (pstack).
+  - Answer from what was written when the change was made, not from motives read into today's code (pstack).
+  - Start at the change that brought the code in, then every later change that touched it, with the pull request's discussion (pstack).
+  - Look past commits to issues, tickets, design docs and the other places a reason may be written, and take each claim from the place that owns it (pstack, Pocock).
+  - Quote the authors' words with where they are, label inferences, list where you looked, and count "no reason was written" as a result (pstack).
+  - A comment that warns against removal is a lead to follow, not proof (pstack).
+  - Whoever reuses the result keeps its marks as written (pstack).
+- **Differs**: it compares each stated reason with that commit's diff, calls out a message the diff does not bear out, and says whether each reason still holds in today's code.
+- **Left out**: starting only when the user types it, since here it is a guide that Claude and other skills can start. Bisecting for when something broke, and the order of runtime and history questions, since finding faults belongs to another guide. Reading two sides of a merge conflict and the steps of a merge, since they apply only during a merge. Explaining for a learner, rebuilding context from past sessions, choosing files by how often they change, measurement practice and comment policy, since they serve other jobs.
+
 ### writing-guidance
 
 - **Label**: Combined
