@@ -1,6 +1,6 @@
 ---
 name: interview
-description: Asks the user in rounds of questions that do not depend on each other, each with a recommendation and its ground, quotes answers that clash and leaves what the user does not know open. Use when a plan or decision has open questions; not to test whether the request is the right problem.
+description: Asks the user in rounds, each question answerable in any order, each with a recommendation and its ground, quotes answers that clash and leaves what the user does not know open. Use when a plan or decision has open questions; not to test whether the request is the right problem.
 ---
 
 # Interview
