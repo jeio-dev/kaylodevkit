@@ -66,6 +66,22 @@ A quote from a source outside Upstream is listed in a further field, **Quotes**.
 - **Differs**: it quotes the passage behind each claim with its source, or marks the claim unsupported; it compares the version each passage describes with the one the project pins; and it shows sources that disagree side by side instead of picking one.
 - **Left out**: a kept list of trusted sources per topic, grading each fact by how far it was checked, settling facts by running code, asking several models, one agent per question, and ending on a recommendation with a trade-off table, since this skill answers one question from what can be quoted and leaves the choice to the asker. Planning-tool mechanics, storage policy for notes, course design, naming a problem, change impact analysis, reading the project's own code and history, explanation and style craft, and general workflows for large changes, since they serve other jobs.
 
+### search-history
+
+- **Label**: Adapted
+- **From**: pstack at `4d5593e`: `pstack/skills/why/SKILL.md` (the counterpart), `pstack/docs/guide/03-understand.md`, `pstack/skills/poteto-mode/playbooks/investigation.md`, `pstack/skills/` `teach`, `how`, `recall`, `principle-explain-the-number` and `no-comments` (each `SKILL.md`), `pstack/agents/comment-sicko.md`, and parts of `pstack/docs/guide/10-recipes-and-pitfalls.md`, `pstack/README.md`, `pstack/docs/guide/README.md` and `pstack/skills/poteto-help/`. Pocock at `fe3b143`: `docs/engineering/resolving-merge-conflicts.md`, `skills/engineering/research/SKILL.md`, and parts of `skills/engineering/diagnosing-bugs/SKILL.md`, `docs/engineering/diagnosing-bugs.md`, `docs/engineering/research.md` and `skills/engineering/improve-codebase-architecture/SKILL.md`.
+- **Took**:
+  - Find out why something exists before taking it out; questions of motive are kept apart from how the code behaves now (pstack).
+  - Only read, and end on an explanation: any fix is separate work (pstack).
+  - Answer from what was written when the change was made, not from motives read into today's code (pstack).
+  - Start at the change that brought the code in, then every later change that touched it, with the pull request's discussion (pstack).
+  - Look past commits to issues, tickets, design docs and the other places a reason may be written, and take each claim from the place that owns it (pstack, Pocock).
+  - Quote the authors' words with where they are, label inferences, list where you looked, and count "no reason was written" as a result (pstack).
+  - A comment that warns against removal is a lead to follow, not proof (pstack).
+  - Whoever reuses the result keeps its marks as written (pstack).
+- **Differs**: it compares each stated reason with that commit's diff, calls out a message the diff does not bear out, and says whether each reason still holds in today's code.
+- **Left out**: starting only when the user types it, since here it is a guide that Claude and other skills can start. Bisecting for when something broke, and the order of runtime and history questions, since finding faults belongs to another guide. Reading two sides of a merge conflict and the steps of a merge, since they apply only during a merge. Explaining for a learner, rebuilding context from past sessions, choosing files by how often they change, measurement practice and comment policy, since they serve other jobs.
+
 ### writing-guidance
 
 - **Label**: Combined
@@ -81,6 +97,23 @@ A quote from a source outside Upstream is listed in a further field, **Quotes**.
   - Ask the user only what the project cannot show (pstack).
 - **Differs**: it refuses to clear a text for release without runs both with and without it, and after a second tie it advises cutting the text or merging it into a neighbor instead of more testing, leaving that to the user.
 - **Left out**: Cursor's own tools and paths, and racing several models with a judge from another family, since the Kit is for Claude Code and is tested with `claude plugin eval`. Descriptions that list several situations, a fixed layout for skills that drive an app, and opening a pull request as the last step, since a Kit description is one line and a skill is a plain `SKILL.md`.
+
+### define-terms
+
+- **Label**: Adapted
+- **From**: Pocock at `fe3b143`: `skills/engineering/domain-modeling/SKILL.md` with its `GLOSSARY-FORMAT.md`, `docs/engineering/domain-modeling.md`, `skills/engineering/grill-with-docs/SKILL.md`, `skills/productivity/teach/GLOSSARY-FORMAT.md` and `skills/in-progress/perfect-docs/SKILL.md`. pstack at `4d5593e`: `pstack/skills/technical-writing/SKILL.md` and `pstack/skills/blast-radius/SKILL.md`.
+- **Took**:
+  - When a word is used differently from its recorded entry, or is vague or stands for several things, stop and ask which meaning is meant, offering precise replacements (Pocock).
+  - Where the code can answer, read it instead of asking (Pocock).
+  - Do not invent vocabulary for the user: the meaning is theirs to choose (Pocock).
+  - One or two sentences per entry, saying what the thing is and not what it does; take a side and record the other words as words to avoid; mark another defined term inside a definition; only words with a meaning of this project's own (Pocock).
+  - Fix an entry in place when understanding improves, so no outdated entry stays (Pocock).
+  - The glossary holds terms and nothing else, and is created only when the first term is ready (Pocock).
+  - A repository with several areas keeps one glossary per area, with an index saying where each lives (Pocock).
+  - One name per thing, one meaning per name, and the real symbol or file name rather than a paraphrase (pstack).
+  - A plain text search finds only the obvious uses; look in names inside code, comments, docs, schemas and config, count an empty search as a result, and cite only real files and lines (pstack).
+- **Differs**: before recording, it lists where the project uses the word or a rejected synonym, flags the uses that break the definition, leaves them as they are, and always stops to ask before writing, even when the request gave the meaning.
+- **Left out**: the decision-record half of its main source and its numbering and templates, since that is a separate job. Install wiring, folder layouts and migration from an older glossary file name, since they belong to one collection. Checks of changed documentation pages, rephrasing replies in a glossary's words, lists of words to cut from prose, and modelling domain rules in types, since they serve other jobs.
 
 ## Shared file paths
 
