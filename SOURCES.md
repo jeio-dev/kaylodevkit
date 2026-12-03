@@ -49,6 +49,23 @@ A quote from a source outside Upstream is listed in a further field, **Quotes**.
 - **Differs**: it lists each claim the idea depends on as supported, contradicted (quoting the line, with its place) or only asserted, then gives one answer: proceed, change or drop.
 - **Left out**: issue-tracker mechanics and the format of the brief written after a decision, since this skill saves nothing and hands its result back. Rounds of questions to the user and their formatting, since this skill asks nothing and questioning belongs to another guide. Glossary and decision-record writing, racing several models against each other, repository hardening, code explanation, work planning, fixed counts for vocabulary, re-explaining the agent's own message and benchmark-specific measurement advice, since they serve other jobs.
 
+### research-sources
+
+- **Label**: Combined
+- **From**: Pocock at `fe3b143`: `skills/engineering/research/SKILL.md` with its `agents/openai.yaml`, `docs/engineering/research.md` and `skills/productivity/teach/RESOURCES-FORMAT.md`, and parts of `skills/productivity/teach/SKILL.md` and `skills/engineering/wayfinder/SKILL.md`. pstack at `4d5593e`: `pstack/skills/` `reframe`, `blast-radius`, `why`, `how`, `teach`, `sharpen` and `figure-it-out` (each `SKILL.md`), `pstack/skills/poteto-mode/playbooks/investigation.md` and `pstack/docs/guide/03-understand.md`, and parts of `pstack/README.md`, `pstack/skills/poteto-help/SKILL.md`, `advisor/skills/advisor/SKILL.md` and `pstack/skills/maintain-verification-skill/SKILL.md`.
+- **Took**:
+  - Go to whoever owns the fact (the vendor's reference, the library's code, the standard) and follow a retelling back to it; ground the answer in what was read, not in the model's memory (Pocock).
+  - Open every source you cite and find the passage yourself; drop what cannot be confirmed; never invent a reference; a search that finds nothing is a result (pstack).
+  - Label guesses as guesses, and say plainly what the sources leave unanswered (pstack).
+  - Read a library as the project has it: the version it pins and any local patch (pstack).
+  - Outside facts hold on the day they were read, so a source's date matters (Pocock).
+  - Keep the question narrow, to one behavior or one version (Pocock); when it can be read several ways, list the readings with what tells them apart and take the likeliest (pstack).
+  - Spend the effort on the fact the decision turns on, and mention what the asker will need but did not ask (pstack).
+  - Gather facts and leave the decision to the asker; when the answer must last, write one file where the project keeps such notes (Pocock).
+  - Read in a fresh context, and a helper started by another agent does its own searching rather than handing the job on (Pocock); change nothing (pstack).
+- **Differs**: it quotes the passage behind each claim with its source, or marks the claim unsupported; it compares the version each passage describes with the one the project pins; and it shows sources that disagree side by side instead of picking one.
+- **Left out**: a kept list of trusted sources per topic, grading each fact by how far it was checked, settling facts by running code, asking several models, one agent per question, and ending on a recommendation with a trade-off table, since this skill answers one question from what can be quoted and leaves the choice to the asker. Planning-tool mechanics, storage policy for notes, course design, naming a problem, change impact analysis, reading the project's own code and history, explanation and style craft, and general workflows for large changes, since they serve other jobs.
+
 ### search-history
 
 - **Label**: Adapted
