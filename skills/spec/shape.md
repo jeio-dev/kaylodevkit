@@ -1,0 +1,50 @@
+# Shape
+
+## A Spec
+
+```
+# <Title>
+
+## Goal
+## Decisions
+## Behavior
+## Seams
+## Definition of done
+## Out of scope
+## Amendments
+```
+
+- **Goal**: what the user of the result gets, in a sentence or two.
+- **Decisions**: numbered, each with its place at the end in brackets: `(recap 3)`, `(the user, 2026-11-28: "fifteen, not ten")`, `(file: <path>)`, `(the user's own edit, 2026-12-03)`.
+- **Behavior**: what happens, as the user's surface shows it.
+- **Seams**: where checks meet the work, with the callers there. A proposed interface says "proposed".
+- **Definition of done**: numbered Checks, each an action through the real surface and the result expected. A Check that only a test can show says so.
+- **Out of scope**: what the user left out or refused.
+- **Amendments**: "None yet." until the first. After that, dated entries, each with what changed and the reason.
+
+Check numbers never change. A dropped Check stays in place, struck through, with the reason beside it. A new Check goes last. Checks are never ticked off.
+
+An amendment entry:
+
+```
+- 2026-12-04: Check 3 struck: <reason>. Check 6 added.
+```
+
+## A draft
+
+```
+# <Title>
+
+## Goal
+## Decisions
+## Open questions
+```
+
+Decisions as above. Each open question says what is needed to settle it.
+
+## The message at the pause
+
+1. The Spec, in the shape above.
+2. **Open**: each open item with what is needed to settle it, kept out of Decisions and written into nothing else.
+3. For an amendment: the Tickets that are still open, and which of them hold a changed Check.
+4. One question: yes to publish it as shown (or save it as a draft where something is open), or say what to change.
