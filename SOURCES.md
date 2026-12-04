@@ -465,6 +465,29 @@ A quote from a source outside Upstream is listed in a further field, **Quotes**.
 - **Differs**: an unproven main risk answers no. The result names one main risk with its place, and always ends in yes or no, in a review, in a verdict and when typed alone; "probably", "should be safe" and passing tests that do not touch the risk are not accepted as proof. The closest source says plainly that a claim is unproven, but leaves a write-up for a person to weigh and gives no yes or no.
 - **Left out**: running several models and combining their answers, since this skill runs in one fresh subagent and starts no reviewers. Passing the result through a prose-cleanup skill, since the result is short and structured. Stripping private text before publishing, since the result goes back to the caller and nothing is published or saved. Framework-specific timing examples and language-specific skills, since the Kit is not tied to a stack. Adding the new form beside the old, moving callers in batches and then deleting the old form, and the advice on wide-refactor tickets, which is planning of work and belongs to slicing, not to checking a finished diff. Pull-request title, section order and length limits, which belong to the pull-request text. Smoke-testing after a fix in an unattended issue-fixing flow, which is tied to that product's steps. Asking a stronger model before major decisions, which is a planning habit and not a check on a finished change. Guidance on where to place validation when writing code, used only as a loose pointer. The code-explanation skill's brief and layout, which has no bearing on risk.
 
+### isolate-fault
+
+- **Label**: Adapted
+- **From**: Pocock at `fe3b143`: `skills/engineering/diagnosing-bugs/SKILL.md`, with `skills/engineering/diagnosing-bugs/scripts/hitl-loop.template.sh` and `agents/openai.yaml` listed (agent metadata only, not read for ideas). pstack at `4d5593e`: `pstack/skills/poteto-mode/playbooks/bug-fix.md`, `runtime-forensics.md`, `trace-forensics.md`, `perf-issue.md` (beyond its table) and `investigation.md` (beyond its table, nothing taken), `pstack/skills/principle-fix-root-causes/SKILL.md`, and `pstack/skills/figure-it-out/SKILL.md` (one idea).
+- **Took**:
+  - Get a run that fails because of this exact bug before forming any theory, and stop with a report of what was tried if none can be built; the run should be quick, give the same verdict each time and need nobody watching (Pocock, pstack).
+  - Ways to build such a run, from cheapest: a failing test at the level where the bug shows, a command or request on a fixed input, a replayed real input, a small stand-in with fake dependencies, many random inputs, an old-versus-new comparison, a search through versions (Pocock).
+  - For a failure that comes only sometimes, aim to raise its rate before studying it (Pocock).
+  - Reproduce on the same kind of surface where the failure was seen, and do not hand the reproduction to the user without a stated reason (pstack).
+  - Check that the run shows the symptom described and not a nearby failure, and record the exact symptom (Pocock).
+  - Shrink the reproduction one element at a time until each piece left matters; the result later becomes the regression test (Pocock).
+  - List several ranked candidate causes before testing any, each predicting something checkable, and drop one that predicts nothing (Pocock).
+  - Narrow by evidence from the running system, not by reading source; each probe tests one prediction and changes one thing, with a marker on each temporary line (Pocock, pstack).
+  - Take a baseline measurement before explaining a slowdown (Pocock, pstack).
+  - The root cause is the earliest point where the system went wrong or could not cope with a valid state; a retry, guard, clamp or swallowed error near the symptom hides the fault (pstack; the repeated asking of why is a method that pstack does not credit).
+  - Put the regression test only where it drives the bug down its real path, and treat the lack of such a place as a finding (Pocock).
+  - Ship only what the evidence supports; revert a change that a refuted theory prompted; look for the same fault elsewhere (pstack).
+  - Check the fix where the failure first showed; a narrower check does not count (pstack).
+  - Before calling it done: the original run no longer fails, markers removed, throwaway scripts deleted or named; quote only the lines that carry the signal, with secrets masked (Pocock).
+  - The report gives what was broken, the cause, the fix and how it was verified (pstack).
+- **Differs**: none claimed. Kept as Adapted, without a difference of its own, on the user's yes.
+- **Left out**: Reading the codebase glossary and decision records before exploring, and reading the code and its history, since other guides of the Kit own those. Delegating the investigation or fix to other agents, choosing reasoning levels or models, and the long-running loop command, since this skill runs inline and is itself called from fresh agents. The hand-off to a pull-request flow and the staging of commits, since this skill leaves its changes uncommitted. Putting the ranked candidates in front of the user before testing, a person's scripted question-and-answer routine for steps only they can take, and proposing a permanent signal that would have exposed the cause, since this skill asks nothing and returns open questions. Diagnosis from recorded profiles, heap snapshots and traces, the ladder of performance remedies and the experiment-loop framing, since they serve other jobs than finding one fault. The names of other pstack skills and playbooks, its throughput-checkpoint line, and the benchmark and read-only explanation playbooks, since they have no counterpart here.
+
 ## Shared file paths
 
 The paths `docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md`, `GLOSSARY.md`, `GLOSSARY-MAP.md` and `.scratch/` are shared with Pocock's skills and kept for compatibility.
