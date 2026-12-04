@@ -37,6 +37,7 @@ When a decision waits on a fact: how the code works, why it is so, what a source
 When the form is in question: of one part, of the whole, or of how it copes when running.
 
 - [compare-designs](pages/compare-designs.md): makes clearly different options for a contested choice, says what separates each pair, checks what each option claims about the project before scoring, and picks on criteria stated first.
+- [system-design](pages/system-design.md): decides how a system copes with load, failure, consistency, security and cost, tracing each number to a file or the word assumed with its arithmetic and the value where the choice flips, and writing each answer to a failure as an action with its expected result.
 
 ## Make it
 
