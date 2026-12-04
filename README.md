@@ -59,6 +59,7 @@ When work is cut up, tracked, written or repaired.
 
 Before anyone says a change works or is ready to merge.
 
+- [check-reach](pages/check-reach.md): finds what a change could break outside its diff, names the one main risk with who depends on what and the line behind it, and shows proof that it does not happen, answering no when the proof is missing.
 - [check-spec](pages/check-spec.md): judges a diff and its proof against its Spec, Ticket or stated goal, finds behavior missing or extra, and names each Check whose proof is missing, failed, empty, stale or on the wrong surface with its reason, answering no.
 - [check-standards](pages/check-standards.md): judges a diff against the project's written standards, marking each rule that applies met, broken (with its line) or undecidable (with why), and saying that nothing was judged when no standards are written.
 - [verify-change](pages/verify-change.md): runs a changed behavior the way a user or caller meets it and gives each Check one of four results with what was done, expected and seen, keeps a Check that failed and then passed unchanged as failed until the cause is shown, and says nothing to run, with the reason, when a change cannot affect what anyone sees.
