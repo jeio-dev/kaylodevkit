@@ -1,6 +1,6 @@
 # verify-change
 
-A changed behavior run the way a user or caller meets it, with each Check given one result (worked, failed, nothing to run or could not run) and what was done, expected and seen, or one line saying why there was nothing to run.
+A changed behavior run the way a user or caller meets it, with each Check given one result (worked, failed, nothing to run or could not run) and what was done, expected and seen; a Check that could not run gets what is missing and the exact steps instead, and a change with nothing to run gets one line saying why.
 
 ## Before
 
