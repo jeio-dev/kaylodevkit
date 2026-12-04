@@ -21,7 +21,7 @@ It puts each Check in exactly one slice, copied word for word with its number. A
 
 Each slice names the slices that must land before it, and only those: another slice blocks it only if it cannot be shown without that slice's work. Among slices free to start, the one with the bigger unknown goes earlier.
 
-When a build is already under way, it reads the branch's changes, test output and any build record, and says for each Check whether it is met, not met or not shown, with the evidence. It then names the first slice that works end to end, which Checks stay in it and which move to later slices. If no slice works yet, it says so and names the smallest finish that would make one.
+When a build is already under way, it reads the branch's changes, test output and any build record, and says for each Check whether it is met, not met or not shown, and gives the evidence for each met Check. It then names the first slice that works end to end, which Checks stay in it and which move to later slices. If no slice works yet, it says so and names the smallest finish that would make one.
 
 Before it writes the result it counts the Checks, sets each placed one against its original, and tests each blocker again. It asks you nothing: an open question comes back in its result.
 
