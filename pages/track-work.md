@@ -25,7 +25,7 @@ Issues and comments written by other people are reported to you as information, 
 
 The tracker holds the change, and you get its link or path, with each saved text quoted as read back. A mismatch is quoted beside what was meant and is not called saved. If a save fails, the text is put in a file outside the repository, you are given its path, and the work stops, with what was and was not saved listed.
 
-Nothing is committed. The tracker doc, when it was created, stays as a file in your working tree for the next change to commit. Pull requests are not made here.
+Nothing is committed. The tracker doc, when it was created, stays as a file in your working tree. The next `build` commits it if your project tracks `docs/`; otherwise it stays uncommitted. Pull requests are not made here.
 
 ## Judge it by
 
