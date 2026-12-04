@@ -13,6 +13,8 @@ The Kit is personal and unsupported: made for one person, public to be read. It 
 
 When taking an idea to a merged change: settle what is wanted, write down what was agreed, cut it into tickets if it is too big for one build, then build each ticket and deliver it as a pull request. Skills here are commands, which only the user starts, by typing their name; all others are guides.
 
+- [tickets](pages/tickets.md): turns an agreed Spec into Tickets with their blockers, shows every Check word for word beside the Ticket that holds it before anything is published, and after an amendment judges each open Ticket against the Spec.
+
 ## Settle it
 
 When what is wanted, what a word means or which rule holds is still open.
