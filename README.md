@@ -58,6 +58,8 @@ When work is cut up, tracked, written or repaired.
 
 Before anyone says a change works or is ready to merge.
 
+- [verify-change](pages/verify-change.md): runs a changed behavior the way a user or caller meets it and gives each Check one of four results with what was done, expected and seen, keeps a Check that failed and then passed unchanged as failed until the cause is shown, and says nothing to run, with the reason, when a change cannot affect what anyone sees.
+
 ## Install
 
 Always both, in this order, so that a skill since dropped or renamed does not linger:
