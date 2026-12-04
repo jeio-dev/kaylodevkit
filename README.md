@@ -46,6 +46,7 @@ When the form is in question: of one part, of the whole, or of how it copes when
 When work is cut up, tracked, written or repaired.
 
 - [slice-work](pages/slice-work.md): cuts work too big for one build into slices that each work end to end, puts every Check word for word in exactly one slice, lists the ones that fit none, and gives the order to build them in.
+- [track-work](pages/track-work.md): saves, finds and updates Specs, Tickets and Build records in local Markdown or GitHub Issues, reads each save back and quotes a mismatch, and writes nothing where your own edit sits on the part to change.
 - [writing-guidance](pages/writing-guidance.md): writes, tests, cuts and clears for release a skill, a command or an agent doc.
 
 ## Prove it
