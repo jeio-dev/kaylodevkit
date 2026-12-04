@@ -37,6 +37,7 @@ When a decision waits on a fact: how the code works, why it is so, what a source
 When the form is in question: of one part, of the whole, or of how it copes when running.
 
 - [compare-designs](pages/compare-designs.md): makes clearly different options for a contested choice, says what separates each pair, checks what each option claims about the project before scoring, and picks on criteria stated first.
+- [module-design](pages/module-design.md): proposes the interface of one part and rewrites every real caller against it, saying what each must still know about the part's insides, then names where checks can meet the part without reaching inside.
 
 ## Make it
 
