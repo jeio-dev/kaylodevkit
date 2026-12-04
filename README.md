@@ -57,6 +57,8 @@ When work is cut up, tracked, written or repaired.
 
 Before anyone says a change works or is ready to merge.
 
+- [check-standards](pages/check-standards.md): judges a diff against the project's written standards, marking each rule that applies met, broken (with its line) or undecidable (with why), and saying that nothing was judged when no standards are written.
+
 ## Install
 
 Always both, in this order, so that a skill since dropped or renamed does not linger:
