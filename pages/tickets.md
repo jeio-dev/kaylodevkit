@@ -17,7 +17,7 @@ It reads the Spec and its Tickets from the tracker. Issues and comments written 
 
 For a Spec with no Tickets, it has the work cut into slices that each work end to end, and makes a Ticket of each. A Check that only a person can show goes in a Ticket for a person, marked `hands-on`. It then does not trust the cut: it sets every Check against the Spec's own words, counts that each one sits in exactly one Ticket or is listed apart, and tests each blocker.
 
-For a Spec that already has Tickets, it judges every open Ticket against the Spec as it reads now: still matches, corrected with the reason, or declined with the reason. A Check that was added or changed since gets a new Ticket. A Ticket that is done is never rewritten; new work goes in a new Ticket. A Ticket blocked by one that will be declined stays blocked, and you are asked whether to rewire it or say the block no longer matters.
+For a Spec that already has Tickets, it judges every open Ticket against the Spec as it reads now: still matches, corrected with the reason, or declined with the reason. A changed Check in an open Ticket is corrected there and keeps its number. A live Check that no Ticket holds, such as one added since, is cut into a new Ticket or listed apart with the reason. A Ticket that is done is never rewritten; new work goes in a new Ticket. A Ticket blocked by one that will be declined stays blocked, and you are asked whether to rewire it or say the block no longer matters.
 
 It then stops once, with the breakdown: the Tickets, what blocks each, and every live Check word for word beside the Ticket that holds it. Checks in no Ticket are listed apart with the reason. Nothing is published or saved before your yes. A correction from you is made and shown again.
 
