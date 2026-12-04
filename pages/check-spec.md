@@ -15,7 +15,7 @@ You have a diff and the Spec, Ticket or goal it was built from, and you want to 
 
 It reads the Ticket, its Spec and the Build record through track-work, which asks you nothing. A goal is quoted word for word at the top of the result, and has no Checks or record: it says so and invents neither.
 
-It judges from the files, not from memory of building the change. If the session you are in wrote the change or its record, it starts one fresh subagent to do the judging and passes its result back unchanged; if no agent can be started, it says the judgement was made by the author's own session. Called or run in a subagent, it asks you nothing and launches no reviewers.
+It judges from the files, not from memory of building the change. If the session you are in wrote the change or its record, it starts one fresh subagent to do the judging and passes its result back unchanged; if no agent can be started, it says the judgement was made by the author's own session. It never asks you anything: an open question comes back in the result. In a fresh subagent, it launches no reviewers or other agents.
 
 It goes through each Decision, Behavior line and Check and looks for where the diff does it. Then it reads the diff for what nobody asked for. A finding is missing, wrong or extra, quotes the line it rests on, and gives its place in the diff. Work the Spec lists as out of scope counts as extra. A line that is silent is not taken as a reason to call something extra: it comes back as a question.
 
