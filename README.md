@@ -13,6 +13,8 @@ The Kit is personal and unsupported: made for one person, public to be read. It 
 
 When taking an idea to a merged change: settle what is wanted, write down what was agreed, cut it into tickets if it is too big for one build, then build each ticket and deliver it as a pull request. Skills here are commands, which only the user starts, by typing their name; all others are guides.
 
+- [scope](pages/scope.md): runs the understanding guides on an unsettled idea or a draft Spec, in order, and ends on a numbered recap in which each settled answer has its source or is marked unconfirmed, and each skipped guide has its reason.
+
 ## Settle it
 
 When what is wanted, what a word means or which rule holds is still open.
