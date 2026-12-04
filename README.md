@@ -49,6 +49,7 @@ When the form is in question: of one part, of the whole, or of how it copes when
 
 When work is cut up, tracked, written or repaired.
 
+- [isolate-fault](pages/isolate-fault.md): reproduces a failure before changing anything, shows its cause from a line, log or run instead of a guess, checks a cause you suggested, and fixes it at the cause behind a regression test, or says no sound place for one exists.
 - [lead-with-tests](pages/lead-with-tests.md): writes each behavior's test first at an agreed seam, quotes the failure it gave before the code existed for every Check or marks it untested with the reason, and counts a test that passed before the code as proving nothing.
 - [slice-work](pages/slice-work.md): cuts work too big for one build into slices that each work end to end, puts every Check word for word in exactly one slice, lists the ones that fit none, and gives the order to build them in.
 - [track-work](pages/track-work.md): saves, finds and updates Specs, Tickets and Build records in local Markdown or GitHub Issues, reads each save back and quotes a mismatch, and writes nothing where your own edit sits on the part to change.
@@ -58,6 +59,7 @@ When work is cut up, tracked, written or repaired.
 
 Before anyone says a change works or is ready to merge.
 
+- [check-reach](pages/check-reach.md): finds what a change could break outside its diff, names the one main risk with who depends on what and the line behind it, and shows proof that it does not happen, answering no when the proof is missing.
 - [check-spec](pages/check-spec.md): judges a diff and its proof against its Spec, Ticket or stated goal, finds behavior missing or extra, and names each Check whose proof is missing, failed, empty, stale or on the wrong surface with its reason, answering no.
 - [check-standards](pages/check-standards.md): judges a diff against the project's written standards, marking each rule that applies met, broken (with its line) or undecidable (with why), and saying that nothing was judged when no standards are written.
 - [verify-change](pages/verify-change.md): runs a changed behavior the way a user or caller meets it and gives each Check one of four results with what was done, expected and seen, keeps a Check that failed and then passed unchanged as failed until the cause is shown, and says nothing to run, with the reason, when a change cannot affect what anyone sees.
