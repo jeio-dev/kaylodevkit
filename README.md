@@ -15,6 +15,7 @@ When taking an idea to a merged change: settle what is wanted, write down what w
 
 - [scope](pages/scope.md): runs the understanding guides on an unsettled idea or a draft Spec, in order, and ends on a numbered recap in which each settled answer has its source or is marked unconfirmed, and each skipped guide has its reason.
 - [spec](pages/spec.md): writes what was agreed as a Spec, each decision naming where it was agreed and the rest listed as open, shows it to you whole once, and saves it only on your yes; an agreed Spec is amended only on your yes, keeping every Check number.
+- [tickets](pages/tickets.md): turns an agreed Spec into Tickets with their blockers, shows every Check word for word beside the Ticket that holds it before anything is published, and after an amendment judges each open Ticket against the Spec.
 
 ## Settle it
 
