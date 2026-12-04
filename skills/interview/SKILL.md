@@ -59,7 +59,7 @@ Ends when every question has its recommendation with a ground, "my inference" or
 
 ## 4. Ask and stop
 
-Above the first round, list in a few lines what you took as settled or looked up, with sources, so the user can correct it. Send the round and stop. Do not answer it, go on to the next round, write the spec or build anything. This pause is this skill's own. A called guide does not stop to ask on its own: when one would, take its question into a round.
+Above the first round, say in a line or two what you understand the user is trying to achieve, then list in a few lines what you took as settled or looked up, with sources, so the user can correct either before any answer rests on it. Send the round and stop. Do not answer it, go on to the next round, write the spec or build anything. This pause is this skill's own. A called guide does not stop to ask on its own: when one would, take its question into a round.
 
 Ends when the round is sent and nothing else has been done.
 
@@ -81,13 +81,15 @@ Ends when no open decision can be asked.
 
 Before writing, compare each settled line with the answer it came from. Later summaries soften orderings, negatives and numbers, so check those first. Fix what differs.
 
-Then, in the conversation only, for a settled word that meant two things call Skill(define-terms), and for a settled decision that is hard to reverse and would puzzle a newcomer call Skill(record-choice), handing over the user's words as the reasons. Each asks before it writes; its questions go to the user as a last round. When the user answers, each goes on from where it stopped, with that answer, and writes. Where the skill is not installed, or in a fresh subagent, make no call: list the word or decision under Open.
+Then send the settled decisions in one short round, laid out as in [round.md](round.md), ask the user whether each says what they meant, and stop. A correction reopens only the decision it touches: take it through step 5, and confirm only what changed. If the user ends without confirming, list the confirmation under Open.
+
+Then, in the conversation only, for a settled word that meant two things call Skill(define-terms), and for a settled decision that is hard to reverse and would puzzle a newcomer call Skill(record-choice), handing over the user's words as the reasons. Each asks before it writes; its questions go to the user in one more round. When the user answers, each goes on from where it stopped, with that answer, and writes. Where the skill is not installed, or in a fresh subagent, make no call: list the word or decision under Open.
 
 Write the result in the format in [result.md](result.md).
 
 - Typed alone, give it in the conversation and stop.
-- Called by another skill, the questions in steps 4 and 5 go to the user as above; then hand the result back to it.
-- In a fresh subagent, ask the user nothing and launch no reviewers or other agents. Do steps 1 to 3; where a lookup skill would start an agent, look it up yourself with Read, Grep and Glob, citing path and line. Return the first round with its recommendations as the open questions, along with everything settled or looked up.
+- Called by another skill, the questions in steps 4 to 6 go to the user as above; then hand the result back to it.
+- In a fresh subagent, ask the user nothing and launch no reviewers or other agents. Do steps 1 to 3; where a lookup skill would start an agent, look it up yourself with Read, Grep and Glob, citing path and line. Return the first round with its recommendations as the open questions, along with everything settled or looked up, and list under Open that the user has not confirmed the settled decisions.
 
 ## Limits
 

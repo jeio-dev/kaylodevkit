@@ -17,6 +17,7 @@ Keep the parts in this order. Leave out a part with nothing in it, except Settle
 
 **Open**
 - <decision>: the user does not know — could be settled by: <person / trial / measurement / unknown>
+- Settled decisions not confirmed by the user (fresh subagent, or the user ended early)
 - <decision>: <not asked yet / waits on 2 / reopened with 3 / not recorded: define-terms or record-choice not available>
 
 **Questions for the user** (when nothing was asked, or the user ended early)
