@@ -6,9 +6,9 @@ Clearly different options for a contested choice, tested for what each one takes
 
 You face a choice that people disagree on or that would be costly to undo, such as how to stop a payment being credited twice, and the first idea on the table should not simply win. Claude picks this up by itself when a choice looks contested; you can also ask for it by name.
 
-- Give the choice and what the pick must satisfy. If you give no requirements, it writes the likeliest ones, marks them as assumed and lists what is missing, without asking you.
-- Ideas already floated, in your message or in the project's docs, are welcome: each is developed faithfully as a candidate.
-- A choice that is easy to undo and not disputed gets a one-line answer and no options.
+- Give the choice and what the pick must satisfy. It takes your requirements as given and reads further ones from the project where they are written down. Only if you give none and the project shows none does it write the likeliest set, mark them as assumed and list what is missing, without asking you.
+- Ideas already floated, in your message or in the project's docs, are listed with where they came from, and any of them may become the lead of one option.
+- A choice that is easy to undo and not disputed gets one line saying the comparison is skipped, and no options.
 - To ask whether the request itself is the right one, ask for that instead. To see options built and open them in a browser or run them, ask for a prototype.
 
 ## During
