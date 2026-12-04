@@ -186,16 +186,17 @@ A quote from a source outside Upstream is listed in a further field, **Quotes**.
   - The agent finds facts and the user makes every decision: whatever the files, tools or web can answer is looked up, never asked (Pocock).
   - The agent never answers its own question for the user; a session nobody answered holds only the agent's opinion, which is easiest to lose when another skill runs the questioning as one step (Pocock).
   - Treat the subject as decisions that hang on earlier ones, and ask only what can be asked now without guessing an answer not yet given; send those together, numbered so the reply can be by number, and work out again what can be asked after each answer (Pocock).
-  - When the answers interact after all, the user says so and that part is reopened (Pocock).
-  - When only one pass is likely, put the most important question first (Pocock).
-  - Every question carries the agent's recommended answer, worded so that agreeing means taking it, and each question holds one idea (Pocock).
-  - A recommendation is a judgment, not approval; give one choice, and where two are close say so and name what tips it (pstack).
+  - When answers turn out to interact, that part is reopened (Pocock).
+  - Put the most important question first (Pocock).
+  - Every question carries the agent's recommended answer, worded so that agreeing takes it even when the recommendation is a "no", and each question holds one idea (Pocock).
+  - Give one recommendation rather than a menu, and where two are close say so and name what tips it (pstack).
   - Say what each claim rests on, keeping what was checked apart from what was assumed (pstack).
-  - A user who agrees with everything is the main risk, and "I don't know" is a valid answer (Pocock).
-  - When a quick run or a throwaway could settle a choice, run it; ask the person only what no test can settle, such as how something should feel (pstack and Pocock).
+  - A user who agrees with everything is the main risk, and "I don't know" is a valid answer, often a sign that a trial or someone else could settle it (Pocock).
+  - Some choices, such as how something should feel, are settled by trying a throwaway rather than by talk (pstack and Pocock).
   - When what the user said conflicts with other evidence, ask before writing anything down (pstack).
   - A word the user uses may clash with how the project already uses it; challenge it (Pocock).
   - The session ends when every dependent decision is reached and nothing is left assumed without being said (Pocock).
+  - A plan too large for one session should be split (Pocock).
   - Later write-ups soften precise answers such as orderings, negatives and numbers, so check any write-up against the answers actually given (Pocock).
 - **Differs**: each recommendation gives its ground or says it is preference; two answers that clash are quoted back, both, for the user to settle; and "I don't know" stays open and is listed as open at the end, never turned into a decision.
 - **Left out**: issue-tracker mechanics for planning across sessions (labels, claiming items, blocking links, parallel sessions), since they are tracker plumbing and not the act of questioning. Adversarial code review, prompt rewriting, playbook design and type sketching, since they are other jobs; only the split between what a test can settle and what is taste was kept. Per-role model selection and setup files, since they are configuration. The questionnaire's exact template, headings and file name, since they are format detail for a separate hand-off document. Wrapper skills that only load another skill, invocation flags and agent metadata files, since they are packaging. Glossary file layout for several contexts and the workflow vocabulary of one other skill, since they belong to those skills. Advice to turn off a harness's plan mode, since it is tied to one harness.
