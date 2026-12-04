@@ -25,15 +25,15 @@ Ends when the symptom, the place and any suggested cause are written.
 
 ## 2. Reproduce it
 
-Before any change, get a way to make the failure happen and watch it happen, using what is nearest to where it was seen. From the cheapest: a failing test at the level where it shows; the command or request run on a fixed input; a saved real input replayed; a small stand-in with fake outside parts; many random inputs when it is only sometimes wrong; the old and new versions run on the same input, or a search through the versions when it began between two known states.
+Change nothing until the failure has been made to happen and seen. What counts is a run that shows the symptom written in step 1, not a nearby failure, and that you watched or that is on record. A run you only expect to fail does not count. If no such run can be had, stop: report that the failure was not reproduced, what was tried and what is missing (access, a captured input or log, leave to add temporary logging), and change no file.
 
-Aim for a run that is fast, gives the same verdict each time and needs nobody watching. Fix the clock and random seed and cut out the network where you can. Check that it shows the symptom you wrote down, not a nearby failure.
+Take the route that fits what you already have:
 
-If it is intermittent, aim to make it more frequent before studying it: repeat it, run it in parallel, add load or delays.
+- **A failing run was handed to you** (saved output, a log, a red test): check that it is of the failing case and matches the symptom. Where you can run code, run it again yourself. Where you cannot, that run, with whose it was and when, together with following the failing input through the code and data by hand, is the reproduction; say plainly that you ran nothing.
+- **Only a description**: build the nearest run to where it was seen. Replay a captured real input if there is one, otherwise run the command or request on a fixed input, or write a failing test at the level where it shows. If it began between two known versions, run both on the same input and, if that is not enough, bisect the versions between them.
+- **It fails only sometimes**: raise its rate before studying it. Repeat it, run copies in parallel, add load or delays, or feed it many generated inputs.
 
-If you cannot run anything here, the reproduction is what you can show instead: a run the user or a log supplied (say whose and when, and that it is of the failing case), together with following the failing input through the code and data by hand. Say plainly that you ran nothing. A run you only expect to fail is not a reproduction.
-
-If the failure cannot be reproduced, stop. Report that, with what was tried and what is missing (access, a captured input or log, leave to add temporary logging). Change no file.
+Once you have a run, make it cheap to repeat, since step 3 runs it after every cut: quick, the same verdict each time, nobody watching. Fix the clock and random seed, and replace the network and outside services with fakes where they get in the way.
 
 Ends when the report can say how the failure was reproduced, run or by hand and by whom, or when the stop is written.
 
@@ -71,7 +71,7 @@ Ends when the regression test, or its stated absence, and the fix are in the fil
 - If you cannot run it, say not run. Do not write that it passes.
 - Look for the same fault in other places and report what you found, without widening the fix beyond what the evidence supports.
 - Remove every temporary line by its marker, and delete or name any throwaway script.
-- Mask secrets in anything quoted, and quote only the lines that carry the signal.
+- Trim any output or log you quote to what bears on the failure, with secrets masked.
 
 Ends when the original reproduction was run again or marked not run, and no temporary code is left.
 
