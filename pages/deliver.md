@@ -4,7 +4,7 @@ Lands a built change: it brings `main` in, waits for CI, gets a Verdict from two
 
 ## Before
 
-A change is built and verified, with its Build record, and you want it on `main`. Only you start it, by typing `/deliver` and the Ticket, or with none named it takes the one the branch points to. For a branch that `assemble` made for a Spec, type `/deliver` and the Spec, or let the branch point to it.
+A change is built and verified, with its Build record, and you want it on `main`. Only you start it, by typing `/deliver` and the Ticket, or with none named it takes the one the branch points to. For a branch that `assemble` made for a Spec, type `/deliver` and the Spec; with none named, it finds the Spec only through the Ticket the branch points to, when that Ticket's Spec has a Build record that mentions the branch.
 
 - It treats a branch as a Spec's only when the Spec's Build record, or `assemble`'s report, says `assemble` made that branch for that Spec. A branch name or Ticket numbers in commit subjects do not say it. With a Spec named and no such record, it stops and says what is missing. With a Ticket named whose Spec's record does not show the branch as the Spec's, the branch is delivered as that Ticket's own.
 
