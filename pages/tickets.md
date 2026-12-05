@@ -29,7 +29,7 @@ Calls: [slice-work](slice-work.md), [track-work](track-work.md)
 
 The Tickets are in your tracker, each with its Spec link, blockers, Change and Checks, and the `hands-on` ones marked for a person. After an amendment, corrections are recorded with their reasons, declined Tickets are marked and new ones added. The Spec is untouched. You get the list with links, the count that shows no Check was lost, and anything waiting on you, such as a block to rewire.
 
-Next: type `/build` in a fresh session, once for each Ticket, starting with those nothing blocks.
+Next: type `/build` in a fresh session, once for each Ticket you want built, starting with one nothing blocks. When the Spec has more than one Ticket, the result also names `/assemble` with the Spec, as the way to build them all in one run, and says when each fits. With a single Ticket it names `/build` alone.
 
 ## Judge it by
 
@@ -38,3 +38,4 @@ Next: type `/build` in a fresh session, once for each Ticket, starting with thos
 3. Nothing was published before your yes, and typed on a draft Spec with open decisions it made no Tickets and told you to type `spec` first.
 4. After an amendment, each open Ticket was judged (still matches, corrected with the reason, or declined), added Checks got a Ticket, and finished Tickets were left as they were.
 5. Each Ticket as published holds its Spec link, its blockers, its Change and its Checks under the Spec's numbers, and it ended by naming `build` for you to type in a fresh session per Ticket.
+6. It ended by naming `build`, once for each Ticket you want built, starting with one nothing blocks; when the Spec had more than one Ticket it also named `assemble` with the Spec, and said when each fits. A Spec cut into a single Ticket named `build` alone.

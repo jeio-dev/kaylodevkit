@@ -79,6 +79,6 @@ Count again from what track-work read back: each live Check is in one saved Tick
 
 ## 7. Hand over
 
-Write the result in the form in [result.md](result.md). End by naming the next command for the user to type: `/build`, in a fresh session, once for each Ticket they want built, starting with those that nothing blocks. If a block was left for the user to settle, or the Spec turned out wrong or open, name `/tickets` or `/spec` instead, with the reason.
+Write the result in the form in [result.md](result.md). End by naming the next command for the user to type: `/build`, in a fresh session, once for each Ticket they want built, starting with a named Ticket that nothing blocks. When the Spec has more than one Ticket, also name `/assemble` with the Spec, as the way to build them all in one run, and say when each fits: `/assemble` for the whole set, `/build` for a single Ticket or for Tickets the user wants to watch one by one. Recommend neither from habit. With a single Ticket, name `/build` alone. If a block was left for the user to settle, or the Spec turned out wrong or open, name `/tickets` or `/spec` instead, with the reason.
 
 Do not start building.
