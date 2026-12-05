@@ -54,7 +54,7 @@ Ends when every claim to be written is marked.
 The note is as small as it can be and holds, in this order:
 
 1. What the work is, with links: the Spec, the Ticket, the branch by name, the commits by hash, and any decision record. Link, never copy: a Ticket's Checks or a Spec's text pasted in is a second copy that goes stale.
-2. What the next session is for, and the command to type first, with its arguments. If the user did not say, take it from the Ticket's open Checks and say that this was chosen here and not by them. Ask only if nothing in the files tells.
+2. The next step: the first command to type, with its arguments, and the aim it moves forward. If the user did not say, take it from the Ticket's open Checks and say that this was chosen here and not by them. Ask only if nothing in the files tells.
 3. Where the work stands: the checked claims, each with what showed it and when, then the assumed ones, each with its basis.
 4. Why: the choices and the dead ends that bear on the next step, in a line each. A summary keeps what was done and loses why, so this part is not left out.
 5. What is outside the repository's history: changes not committed (by file), anything still running, and where a secret is kept by name only.
@@ -66,7 +66,7 @@ Save it with Skill(track-work), operation "save a relay note", with the item in 
 - Where the note is saved, as a path or link, and what track-work read back, quoted. If it reports a mismatch or a failure, pass that on as it is.
 - Whether the note travels. A local note is in `.scratch/`, which is not in Git, so a push does not carry it; say that it must be copied if the next session is on another machine.
 - Each belief that the files contradicted, and any change not committed.
-- What the next session is for, and the command to type first. It is a pause, not a report of finished work.
+- The next step: the first command to type, and the aim it moves forward. It is a pause, not a report of finished work.
 
 Start none of the next session's work. Ends when the saved note is quoted back and the reply is given.
 
