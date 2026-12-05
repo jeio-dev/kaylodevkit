@@ -229,12 +229,12 @@ for (const value of ['true', 'false']) {
     assertOneFault(
       t,
       { [guide]: withFrontmatter('name: a-guide', `disable-model-invocation: ${value}`) },
-      `${guide}: only a command (scope, spec, survey, tickets, build, deliver, sort, debrief, relay, upkeep, ask) may set disable-model-invocation`,
+      `${guide}: only a command (scope, spec, survey, tickets, build, deliver, sort, debrief, relay, upkeep, ask, assemble, setup) may set disable-model-invocation`,
     );
   });
 }
 
-for (const name of ['sort', 'debrief', 'relay', 'upkeep', 'ask']) {
+for (const name of ['sort', 'debrief', 'relay', 'upkeep', 'ask', 'assemble', 'setup']) {
   test(`rule 2: the command ${name} that does not disable model invocation`, (t) => {
     assertOneFault(
       t,
@@ -244,8 +244,8 @@ for (const name of ['sort', 'debrief', 'relay', 'upkeep', 'ask']) {
   });
 }
 
-test('rule 2 allows all eleven commands', (t) => {
-  const others = ['spec', 'survey', 'tickets', 'build', 'deliver', 'sort', 'debrief', 'relay', 'upkeep', 'ask'];
+test('rule 2 allows all thirteen commands', (t) => {
+  const others = ['spec', 'survey', 'tickets', 'build', 'deliver', 'sort', 'debrief', 'relay', 'upkeep', 'ask', 'assemble', 'setup'];
   const skills = others.map((name) => [
     `skills/${name}/SKILL.md`,
     `---\nname: ${name}\ndisable-model-invocation: true\n---\n`,
