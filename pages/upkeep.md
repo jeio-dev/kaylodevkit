@@ -8,7 +8,7 @@ You want upkeep done, or you are about to make a large change in an area and wan
 
 - A change you have already chosen goes to `architecture` (the parts and who owns what) or `module-design` (one part's interface), not here.
 - It needs the project's history: the Git log, or saved logs you point it to. Without one it says that nothing can be shown, and stops. It does not judge the code by how it looks.
-- It changes no code, and leaves nothing behind in the project.
+- It changes no code, and leaves nothing behind in the project apart from a decision record if you say yes to one.
 
 ## During
 
