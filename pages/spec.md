@@ -15,7 +15,7 @@ Your decisions are settled, in the conversation, in a draft Spec, in a Survey wh
 
 It lists every decision with the place it was agreed: a recap number, your words quoted, a file or your own edit. A place a draft gives stays as given, unless it can be checked and does not say what the decision says, in which case both are quoted and the decision is listed as open. A decision with no place, a question you put off, and anything the Spec would need that nobody said are listed as open. They are not decided in the Behavior or in a Check, and it asks you nothing before the pause.
 
-From a Survey, each line under Fixed becomes a decision with its source copied unchanged and a link to its Question. A line marked unconfirmed is listed as open, never decided, and no Behavior or Check rests on it. A line that was replaced is not used, and the line that replaces it is. A Question still waiting and anything under Blank are listed as open too, and a Survey with either left is not clear: it gives a draft at most, even if you answer them at the pause, since the answer belongs in the Survey.
+From a Survey, each line under Fixed becomes a decision with its source copied unchanged and a link to its Question. A line marked unconfirmed is listed as open, never decided, and no Behavior or Check rests on it; a Spec made from a clear Survey records each such line under an Unconfirmed heading, as the Survey gives it with its Question link. A line that was replaced is not used, and the line that replaces it is. A Question still waiting and anything under Blank are listed as open too, and a Survey with either left is not clear: it gives a draft at most, even if you answer them at the pause, since the answer belongs in the Survey.
 
 It reads the glossary and decision records that touch the area and keeps to the project's own words. It chooses few Seams, at the highest level that works, preferring the ones that exist. Only when the shape of an interface is in question does it ask for a design of that one part, and takes the Seams from it; that proposal is shown as proposed, never as a decision you made.
 
@@ -27,7 +27,7 @@ Calls: [module-design](module-design.md), [track-work](track-work.md)
 
 ## After
 
-On your yes the Spec is published, or amended with the reason, and each save is read back from the tracker and quoted. A Spec with something still open is saved as a draft instead, with those items named; it is not published. The one exception is an unconfirmed line of a clear Survey: it stays listed as open, but the Spec is published on your yes. Before the yes, nothing is saved or changed.
+On your yes the Spec is published, or amended with the reason, and each save is read back from the tracker and quoted. A Spec with something still open is saved as a draft instead, with those items named; it is not published. The one exception is an unconfirmed line of a clear Survey: it stays listed as open and is written under Unconfirmed in the Spec, which is published on your yes. Before the yes, nothing is saved or changed.
 
 It ends by naming the command to type, and starts none: `/build` for a Spec that fits one build, which then plays the Ticket's part, `/tickets` for any other, and `/tickets` after an amendment while Tickets are open, to judge them again. After a draft, settle the open items and type `/spec` again; for a Survey that is not clear, type `/survey` to settle them there first. A Survey and its Questions are only read, never changed.
 

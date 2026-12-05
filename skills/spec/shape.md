@@ -11,6 +11,7 @@
 ## Seams
 ## Definition of done
 ## Out of scope
+## Unconfirmed
 ## Amendments
 ```
 
@@ -20,6 +21,7 @@
 - **Seams**: where checks meet the work, with the callers there. A proposed interface says "proposed".
 - **Definition of done**: numbered Checks, each an action through the real surface and the result expected. A Check that only a test can show says so.
 - **Out of scope**: what the user left out or refused.
+- **Unconfirmed**: only when a Survey gave unconfirmed lines: each as the Survey gives it, with its Question link. No Decision, Behavior line or Check rests on one.
 - **Amendments**: "None yet." until the first. After that, dated entries, each with what changed and the reason.
 
 Check numbers never change. A dropped Check stays in place, struck through, with the reason beside it. A new Check goes last. Checks are never ticked off.
