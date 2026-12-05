@@ -29,7 +29,7 @@ Calls: [slice-work](slice-work.md), [track-work](track-work.md)
 
 The Tickets are in your tracker, each with its Spec link, blockers, Change and Checks, and the `hands-on` ones marked for a person. After an amendment, corrections are recorded with their reasons, declined Tickets are marked and new ones added. The Spec is untouched. You get the list with links, the count that shows no Check was lost, and anything waiting on you, such as a block to rewire.
 
-Next: type `/build` in a fresh session, once for each Ticket, starting with those nothing blocks.
+Next: type `/build` in a fresh session, once for each Ticket you want built, starting with one nothing blocks. When the Spec has more than one Ticket, the result also names `assemble` with the Spec, which builds them all in one run, and says when each fits. With a single Ticket it names `/build` alone.
 
 ## Judge it by
 
