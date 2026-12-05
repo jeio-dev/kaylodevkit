@@ -52,6 +52,7 @@ Blocked by: <Ticket numbers, or none>
 - **Change** says the behavior wanted, with no file-by-file steps.
 - **Seams** and **Out of scope** appear only when there is something to say.
 - **Build record** is added at the first entry, and is always the last section.
+- A Ticket that waits also has `Waiting on:`, one line, in the same place as `Blocked by`: a link to another item in the tracker, a date, or a plain description. A Ticket that came from a debrief also has `From debrief:` (a date) and `Mistake:` (one line, as quoted). All three lines are present only when they apply. A debrief Ticket may have no Spec: it then has no `Spec:` line, and its `From debrief:` and `Mistake:` lines stand in for one. No other Ticket lacks a Spec.
 
 ## Checks
 
@@ -65,7 +66,10 @@ What was verified and how, review findings with what became of them, and departu
 
 ```
 - 2026-12-04: <what was verified, found or departed from>
+- 2026-12-05: Relay note: <what the next session needs to know>
 ```
+
+A relay note is one more dated entry, marked `Relay note:`. A wait that ended is one too: `- 2026-12-06: Wait over. It waited on <the old line>.`
 
 ## Survey
 
@@ -107,6 +111,19 @@ Rests on: <fixed lines or Questions, by title, or "nothing">
 - Answer of a declined Question: `Not answered. Dropped by the user, 2026-12-02: "not for now".`
 - Answer of a replaced one: `Replaced. It first read: <earlier answer>. Replaced on 2026-12-04 by the Question "<title>".`
 - A claim adds `## Claimed` as the last section, with `- <date>: Claimed by <who>.`
+- A Question that waits has `Waiting on:` as a Ticket does. Relay notes and the entry for a wait that ended are dated lines at the end of the Answer, below "None yet." or the answer; an answer is written above them and never over them.
+
+## Relay note file
+
+Used only when no item is in flight: `relay/<date>-<slug>.md`, with the slug from what the note is about.
+
+```
+# Relay note: <what it is about>
+
+- 2026-12-05: Relay note: <what the next session needs to know>
+```
+
+A second note on the same date and slug is one more line at the end of the file; a note on another date is another file. Nothing in a file is rewritten.
 
 ## Tracker doc
 
