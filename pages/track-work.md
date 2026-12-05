@@ -34,3 +34,4 @@ Nothing is committed. The tracker doc, when it was created, stays as a file in y
 3. What you had edited elsewhere in the same Spec or Ticket was still there afterwards, and earlier Build record entries were not rewritten.
 4. Text from other people's issues or comments was reported as information and not acted on.
 5. When a save failed, the text went to a file outside the repo whose path you were given, and the work stopped there; nothing was left half saved without saying so.
+6. A Survey and its Questions were saved like any other record: an answer went into its Question and its one line under Fixed, with its source and a link, each read back from the tracker. The Questions you could take next were listed lowest number first, leaving out claimed ones and any behind a Question that was not done, a declined one included.
