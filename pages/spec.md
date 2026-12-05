@@ -38,3 +38,4 @@ Next: `/build` or `/tickets`
 3. The Definition of done is a numbered list of Checks, each an action through the real surface with its expected result.
 4. When you amended an agreed Spec, it waited for your yes, added a dated note with the reason, kept every Check number (a dropped Check struck with its reason, a new one last) and told you to type `tickets` if open Tickets exist.
 5. It called `module-design` only when the interface was in question, and named `build` after a Spec that fits one build and `tickets` after one that does not.
+6. From a Survey, each decision kept the source its fixed line gave, unchanged, with a link to its Question. An unconfirmed line was listed as open and a replaced line was not used. A Survey that still had open Questions or blanks gave a draft at most, naming `survey`.
