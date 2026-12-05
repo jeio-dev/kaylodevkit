@@ -47,4 +47,4 @@ Decisions as above. Each open question says what is needed to settle it. From a 
 1. The Spec, in the shape above.
 2. **Open**: each open item with what is needed to settle it, kept out of Decisions and written into nothing else.
 3. For an amendment: the Tickets that are still open, and which of them hold a changed Check.
-4. One question: yes to publish it as shown (or save it as a draft where something is open), or say what to change.
+4. One question: yes to publish it as shown (or save it as a draft where something other than an unconfirmed line of a clear Survey is open), or say what to change.
