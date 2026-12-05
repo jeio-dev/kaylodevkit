@@ -85,6 +85,25 @@ test('the fixture site has the index and every page', (t) => {
   assert.doesNotMatch(index, /Install|not a group/);
 });
 
+test('assemble and setup are commands: shown with a slash', (t) => {
+  const { run, read } = build(t, {
+    ...passing,
+    'README.md': readme({
+      Loop: [line('scope', 'Settles an idea.'), line('assemble', 'Assembles it.')],
+      'Around the loop': [line('setup', 'Sets it up.')],
+      'Settle it': [line('a-guide', 'Guides with **care**.'), line('b-guide', 'Guides `again`.')],
+      'Find out': [line('c-guide', 'Finds out.')],
+    }),
+    'pages/assemble.md': page('assemble'),
+    'pages/setup.md': page('setup'),
+  });
+  assert.equal(run.status, 0);
+  assert.match(read('index.html'), /<span class="sk">\/assemble<\/span><span>Assembles it\.<\/span>/);
+  assert.match(read('index.html'), /<span class="sk">\/setup<\/span><span>Sets it up\.<\/span>/);
+  assert.match(read('assemble.html'), /<h1 class="sk">\/assemble<\/h1>/);
+  assert.match(read('setup.html'), /<h1 class="sk">\/setup<\/h1>/);
+});
+
 test('a page has its sections, Calls and Called by, and previous and next within its group', (t) => {
   const { read } = build(t, passing);
   const a = read('a-guide.html');
