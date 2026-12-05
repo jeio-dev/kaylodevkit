@@ -22,11 +22,12 @@ When taking an idea to a merged change: settle what is wanted, write down what w
 
 ## Around the loop
 
-Commands used beside the loop: sorting the tracker, looking back, passing work on, upkeep, and asking which skill fits.
+Commands used beside the loop: sorting the tracker, looking back, passing work on, upkeep, checking a project's setup, and asking which skill fits.
 
 - [ask](pages/ask.md): says which installed skill or command fits your situation by reading the skills' own files on disk, quotes the line behind every claim about a skill, calls a skill missing only after looking for it there, and ends by naming what to type, starting nothing.
 - [debrief](pages/debrief.md): reads a finished session's own record for what went wrong, quotes the moment behind every finding and drops any it cannot quote, checks again whether fixes from earlier debriefs held, and saves a fix as a Ticket only on your yes for it.
 - [relay](pages/relay.md): leaves work in flight as a note in which each claim about where it stands is marked checked, with what showed it and when, or assumed, and on pickup checks every checked claim again before any work, reports each change first, and stops for you when one no longer holds.
+- [setup](pages/setup.md): looks over a project for everything the Kit uses, marking each part present, missing or broken with the output or line that showed it, quotes on a rerun each recorded answer that no longer matches the project, and on your yes records the tracker and creates the missing status labels, reading them back; it is never required.
 - [sort](pages/sort.md): lists the tracker items that need a decision, those other people filed and those whose status no longer matches what happened, then for each one you pick reads every comment, quotes the one that changes the call, tries a report's steps, shows the evidence for a drifted status and the status it should be, and changes nothing until you say yes for that item.
 - [upkeep](pages/upkeep.md): lists the structure that makes changes hard, each candidate citing the commits that changed it together or the fixes made in it, drops any candidate the history does not bear out, says plainly that the code needs nothing when none is left, and stops for your pick.
 
