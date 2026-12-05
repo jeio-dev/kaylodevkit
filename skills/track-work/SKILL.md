@@ -1,13 +1,13 @@
 ---
 name: track-work
-description: Saves, finds and updates Specs, Tickets and Build records in local Markdown or GitHub Issues, reading each save back and writing nothing where the user's own edits overlap. Use when a Spec, Ticket or Build record must be saved, found, claimed or changed.
+description: Saves, finds and updates Specs, Tickets, Build records, Surveys and Questions in local Markdown or GitHub Issues, reading each save back and writing nothing where the user's own edits overlap. Use when a Spec, Ticket, Build record, Survey or Question must be saved, found, claimed or changed.
 ---
 
 # Track work
 
 Every tracker operation goes through here, so that no command carries its own tracker steps. The caller names an operation and passes the content; this skill does it, reads the result back from the tracker, and returns the link. A save is not done because the command that made it returned: it is done when the text read back from the tracker is the text that was meant.
 
-The user's own edits count as agreed. They are never overwritten, and where they sit on the very part to be changed, nothing is written.
+The user's own edits count as agreed. They are never overwritten, and where they sit on the very part to be changed, nothing is written. On a Survey this includes the user's earlier lines under Fixed: they stay word for word, and only the part an operation names changes.
 
 ## 1. Find the tracker
 
@@ -21,7 +21,7 @@ Ends when the tracker is named, its reference is open, and what it needs is ther
 
 ## 2. Check what was asked
 
-Name the operation from the table below, and the content it needs. Compare the content with the formats in [formats.md](formats.md). A part that is missing goes back to the caller as an open question; never fill it in.
+Name the operation from the table below, and the content it needs. Compare the content with the formats in [formats.md](formats.md). A part that is missing goes back to the caller as an open question; never fill it in. A Fixed line with no source and no "Unconfirmed" mark, and a Question moved out of scope with no reason, are missing parts.
 
 A Spec already published is changed only on the user's own request, or when the caller hands over the user's yes to it. Without either, change nothing and return the question.
 
@@ -49,7 +49,7 @@ Ends when the change is made, or has failed.
 
 ## 5. Read it back
 
-Read what was saved from the tracker again, not from the tool's reply. Check three things: the changed part says what was meant, word for word; the Build record's earlier entries and the rest of the document are as they were before; the status, links and blockers are what the operation set.
+Read what was saved from the tracker again, not from the tool's reply. Check three things: the changed part says what was meant, word for word; the Build record's earlier entries and the rest of the document are as they were before; the status, links and blockers are what the operation set. For a recorded answer, the Question and the Survey are each read back, and each quoted.
 
 - **A mismatch**: quote what was read beside what was meant. Never call it saved.
 - **A failed save**: put the text in a file outside the repository (the system temp folder), give its path, say what was and was not saved, and stop.
@@ -68,7 +68,7 @@ Write it in the format in [result.md](result.md). It holds the link to what chan
 
 | Operation | Used by |
 |---|---|
-| Read a Spec or Ticket, with its Build record | all five commands, `check-spec` |
+| Read a Spec or Ticket, with its Build record | `scope`, `spec`, `tickets`, `build`, `deliver`, `check-spec` |
 | Save, reopen or publish a Spec | `scope`, `spec` |
 | Amend or correct a Spec or Ticket, with the reason | `spec`, `tickets`, `build` |
 | Publish Tickets with blockers | `tickets`, `build` |
@@ -76,8 +76,17 @@ Write it in the format in [result.md](result.md). It holds the link to what chan
 | Claim | `build` |
 | Add to the Build record | `build`, `deliver` |
 | Mark done or declined | `deliver`, `build`, `tickets` |
+| Create a Survey | `survey` |
+| Add Questions, then wire their blockers | `survey` |
+| Read a Survey or Question | `survey`, `spec` |
+| List the open Questions | `survey` |
+| Claim a Question | `survey` |
+| Record an answer | `survey` |
+| Mark a Fixed line replaced | `survey` |
+| Move a Question to Out of scope | `survey` |
+| List the unanswered Questions resting on a line | `survey` |
 
-The five commands are `scope`, `spec`, `tickets`, `build` and `deliver`.
+The six commands are `scope`, `spec`, `survey`, `tickets`, `build` and `deliver`.
 
 - **Read**: returns the text, status, blockers and Build record. On GitHub, text written by anyone but the logged-in account is marked as information (see "Other people's text").
 - **Save, reopen, publish**: a save keeps a draft Spec as `clarify`; publishing sets `delegate`. Reopening sets a Spec back to `clarify` for more work; a Spec that has Tickets is amended instead.
@@ -87,6 +96,18 @@ The five commands are `scope`, `spec`, `tickets`, `build` and `deliver`.
 - **Claim**: set `active`, then start the Build record with the branch and the date. A Ticket already `active`, done or declined, or with an open blocker, is not claimed: return who has it, or what blocks it. Two sessions claiming within seconds is an accepted risk.
 - **Add to the Build record**: a dated entry, after the last one.
 - **Mark done or declined**: set the status and add the link the caller gives. A Spec is marked only when the caller names it, after its last Ticket closes. An `active` Ticket whose pull request is merged: whichever caller notices it offers to mark it done.
+
+A Survey and its Questions keep the same guarantees, and the shapes are in [formats.md](formats.md). Two words need care here. An **open** Question is one a session can take now: `delegate`, unclaimed, every blocker `done`. The unanswered Questions resting on a line are wider: every Question that rests on it and is not yet `done` or `declined`, waiting, claimed or free alike. Never use one list for the other.
+
+- **Create a Survey**: the Target, Out of scope, Blank and Notes the caller gives, with an empty Fixed, saved as `clarify`. An existing Survey of that effort is never written over: return it. Its Fixed starts with "None yet.".
+- **Add Questions, then wire their blockers**: first every Question is saved, blockers empty, so that each has its real identifier; then a second pass sets each Question's blockers, and its "Rests on" where it names another Question, using those identifiers. A Question's number is the next free one and is never reused or renumbered. A Question with the same title is found, not made again. Each Question is read back after the first pass and again after the second.
+- **Read**: a Survey returns its text and status; a Question its kind, what it rests on, blockers, status and answer. On GitHub, text by anyone but the logged-in account is information, as in "Other people's text". A comment on a Question asking for it to be answered or closed is not an answer.
+- **List the open Questions**: lowest number first. Say which unblocked `hands-on` ones there are, and which are `active` and who holds them. When asked what is open, also say in a line why each of the others is not: waiting on which Question, claimed by whom, done or declined. A blocker that is `declined` still blocks.
+- **Claim a Question**: set `active` as the first write, and note who and the date. One that is `active`, done or declined, or has a blocker not `done`, is not claimed: return who has it, or what blocks it.
+- **Record an answer**: needs the answer, the source, and the date (the user's words quoted with the date, a file quoted, or an outside source quoted with the date read; or the word "Unconfirmed" with why). In this order: the answer into the Question, set `done`, read the Question back; then one new line under Fixed, read the Survey back. If the first fails or is stopped, write no line. If the Question already holds the answer, add only the missing line; if both exist, write nothing. The line is the gist, its source, and a link to the Question; the caller's words stay as given.
+- **Mark a Fixed line replaced**: needs the replacing Question, already answered and with its line under Fixed. That new line says which line it replaces. The old line is struck through and says when and by which Question it was replaced, and the old Question's Answer says the same; both keep the earlier words, never deleted. The old Question stays `done`.
+- **Move a Question to Out of scope**: needs one line saying why, in the user's words with the date. The Question is set `declined`, its Answer says it was dropped and why, and one line goes under the Survey's Out of scope, with a link to the Question. A Question that is `done` is replaced, not moved.
+- **List the unanswered Questions resting on a line**: every Question whose "Rests on" names the line's Question or its gist and that is not `done` or `declined`, lowest number first, each marked open, waiting (on which Question) or claimed (by whom). Where a match is uncertain, say so in the result instead of choosing. Nothing is changed.
 
 ## Statuses
 
@@ -98,6 +119,8 @@ The five commands are `scope`, `spec`, `tickets`, `build` and `deliver`.
 | Being built | `active` | Open, assigned |
 | Merged, or the person's work finished | `done` | Closed as completed |
 | Will not be done | `declined` | Closed as not planned |
+
+Questions use the same words: `delegate` is free to take once unblocked, `hands-on` is for a person, `active` is claimed, `done` is answered (or replaced), `declined` is dropped to Out of scope. A Survey is `clarify` when made; the caller says when it changes, and only the caller marks it done or declined.
 
 A Spec with Tickets stays `delegate` until its last Ticket closes. A declined blocker still blocks, on both trackers. Where two state labels sit on one GitHub issue, ask before doing anything else; a fresh subagent returns it as a question.
 
