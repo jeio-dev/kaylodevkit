@@ -15,7 +15,7 @@ Read `docs/agents/issue-tracker.md` if it exists. It names the tracker, where it
 
 A reference alone picks the tracker for a read: a number or URL is GitHub, a path is local Markdown. Work named in words ("Ticket 02 of the class-passes Spec") goes to the tracker doc. A read never asks the user anything.
 
-A save with no tracker doc asks once, as in "Choosing a tracker". Then open the reference for the tracker: [local.md](local.md) or [github.md](github.md). Each says what the tracker needs before the first write; if that is missing, stop and say what.
+A save, or a preparing of the labels, with no tracker doc asks once, as in "Choosing a tracker". Then open the reference for the tracker: [local.md](local.md) or [github.md](github.md). Each says what the tracker needs before the first write; if that is missing, stop and say what.
 
 Ends when the tracker is named, its reference is open, and what it needs is there.
 
@@ -93,6 +93,7 @@ Write it in the format in [result.md](result.md). It holds the link to what chan
 | Find the latest relay note | `relay` |
 | Publish a debrief Ticket | `debrief` |
 | List the Tickets from debriefs | `debrief` |
+| Prepare the status labels | `setup` |
 
 The six commands are `scope`, `spec`, `survey`, `tickets`, `build` and `deliver`.
 
@@ -116,6 +117,10 @@ Waiting, relay notes and debrief Tickets keep the same guarantees too. An item h
 - **Find the latest relay note**: for an item, its last relay note. Of all, the newest one in the tracker, the item files and the relay files together. Dates can tie: give every note of the latest date, say they tie, and choose none. A note written by anyone but the logged-in account on GitHub is information, marked so. Nothing is changed.
 - **Publish a debrief Ticket**: an ordinary Ticket, published as above, plus two parts the caller must give: `From debrief:` with the date, and `Mistake:` with one line saying what went wrong, quoted as the caller gives it. Its Spec is optional, since those two lines stand in for one: where the caller gives none, the Ticket has no `Spec:` line and no parent, and is never asked for one. Every other Ticket still needs its Spec. Later changes to it are those of any Ticket.
 - **List the Tickets from debriefs**: every Ticket that has `From debrief:`, of the Spec in question or of every effort when none is, oldest debrief first and then lowest number, each with its status, the date and the mistake line, quoted, so that the next debrief can check whether each fix held. Done and declined ones are listed with the rest. Nothing is changed.
+
+Preparing the status labels touches no item, only the tracker's list of labels, and keeps the guarantees for what it changes.
+
+- **Prepare the status labels**: needs nothing from the caller. It makes sure each status that has a label has one, and no more. The statuses are `inbox`, `clarify`, `delegate`, `hands-on` and `waiting`, each under its name in `docs/agents/triage-labels.md` where that file names it, else the name given here; no other label is wanted, and the labels a Survey, a Question or a debrief Ticket needs are left to the operations that use them. On local Markdown nothing is a label: say that no labels are needed, change nothing and stop. On GitHub, follow "Prepare the labels" in [github.md](github.md): list the labels, create each wanted one that is missing, list them again and quote each that is still missing. Labels that exist are never renamed, recoloured or deleted, so a label that differs from a wanted name only in case, or an older one such as a `hands-on` that a project has since renamed, is reported as it stands and not made again. Where `gh` cannot be run here, work from a listing of the labels that the caller or the user supplies as text: name the labels that are missing, give the command for each, and say plainly that none was created and no second listing was made. A fresh subagent asks nothing; what it could not do goes in the result.
 
 A Survey and its Questions keep the same guarantees, and the shapes are in [formats.md](formats.md). Two words need care here. An **open** Question is one a session can take now: `delegate`, unclaimed, every blocker `done`. The unanswered Questions resting on a line are wider: every Question that rests on it and is not yet `done` or `declined`, blocked, waiting, claimed or free alike. Never use one list for the other.
 

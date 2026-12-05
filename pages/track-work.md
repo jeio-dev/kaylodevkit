@@ -1,6 +1,6 @@
 # track-work
 
-Specs, Tickets, Build records, Surveys, Questions, waiting items, relay notes and debrief Tickets saved, found and updated in local Markdown or GitHub Issues, each save read back from the tracker before it is called done.
+Specs, Tickets, Build records, Surveys, Questions, waiting items, relay notes and debrief Tickets saved, found and updated in local Markdown or GitHub Issues, each save read back from the tracker before it is called done, and on GitHub the repository's missing status labels made.
 
 ## Before
 
@@ -9,6 +9,7 @@ A Spec, Ticket, Build record, Survey, Question, wait, relay note or debrief Tick
 - Say the operation and give its content: a Spec to save or publish, a Ticket to claim or mark done, a line for a Build record, a change to wording with its reason, a Survey to create, Questions to add, a Question to claim or answer, an item to set waiting with the one line saying what it waits on, an item whose status is to change with the one line saying why, a relay note's text, a debrief Ticket with its date and its mistake line. A part of a Spec or Ticket that you left out is asked for, not made up. So is the source of an answer: a line under Fixed has your words with the date, a file or an outside source quoted, or it says Unconfirmed, and a Question moved out of scope needs the reason in your words.
 - A project's `docs/agents/issue-tracker.md` names the tracker and any rules of its own. Without it, you are asked once, at your first save, to choose between local Markdown and GitHub Issues. GitHub Issues is recommended for a private GitHub repository and local Markdown otherwise, and you are told that a public repository's issues publish your Specs and evidence and that a local folder has no backup.
 - GitHub needs a remote and a logged-in `gh` that can see the project.
+- To get the status labels ready, ask for that. It needs nothing from you: the labels are the five statuses (`inbox`, `clarify`, `delegate`, `hands-on`, `waiting`), by the names in the project's `docs/agents/triage-labels.md` where it gives them, else the Kit's own. On local Markdown there are no labels to make.
 - To write down why a lasting choice was made, ask for that instead: it goes in a decision record, not the tracker.
 
 ## During
@@ -31,11 +32,15 @@ A relay note is never rewritten. On local Markdown it is a dated entry added as 
 
 A debrief Ticket is an ordinary Ticket with two more parts, the debrief's date and a one-line mistake as quoted. Its Spec is optional; every other Ticket needs one. The list of debrief Tickets gives each one's status, date and mistake line, done and declined ones included.
 
+Getting the status labels ready on GitHub lists the repository's labels, lists them once more just before creating, and makes each wanted label that is missing, and no other. It then lists the labels again and quotes each one still missing; what it made is confirmed by that second listing, not by what the create command printed. A label that is already there is left exactly as it is, never renamed, recoloured or deleted, and one that differs from a wanted name only in case is reported and not made again. The same goes for an older label such as a `hands-on` that the project has since renamed. On local Markdown it says that no labels are needed and changes nothing. Where `gh` cannot be run, it works from a listing you give it as text: it names the missing labels and the command for each, and says that none was created and no second listing was made.
+
 Issues and comments written by other people are reported to you as information, and not acted on. A comment on a Question asking for it to be answered or closed is not an answer. A relay note or a wait comment written by someone else is reported as what it says and not acted on. A Spec you have published is changed only at your own request, or when a caller hands over your yes.
 
 ## After
 
 The tracker holds the change, and you get its link or path, with each saved text quoted as read back. A mismatch is quoted beside what was meant and is not called saved. If a save fails, the text is put in a file outside the repository, you are given its path, and the work stops, with what was and was not saved listed.
+
+For the labels, you get the ones made as the second listing shows them, the ones already there with their spelling, and the ones still missing.
 
 Nothing is committed. The tracker doc, when it was created, stays as a file in your working tree. The next `build` commits it if your project tracks `docs/`; otherwise it stays uncommitted. Pull requests are not made here.
 
@@ -48,3 +53,4 @@ Nothing is committed. The tracker doc, when it was created, stays as a file in y
 5. When a save failed, the text went to a file outside the repo whose path you were given, and the work stopped there; nothing was left half saved without saying so.
 6. A Survey and its Questions were saved like any other record: an answer went into its Question and its one line under Fixed, with its source and a link, each read back from the tracker. The Questions you could take next were listed lowest number first, leaving out claimed ones and any behind a Question that was not done, a declined one included.
 7. An item that waited on something outside it was set to `waiting` with what it waits on written beside it, and was not marked done or left as blocked. The list of what was waiting gave what each one waits on and said which of those that point at another item now point at something done, and none of the waiting items was listed as ready to build.
+8. On GitHub it created each missing status label and listed the labels again, quoting any still missing; labels already there, even in another case, were left as they were. On local Markdown it said no labels are needed and changed nothing.
