@@ -21,4 +21,4 @@ Keep the parts in this order. Leave out a part with nothing in it.
 - <a question only a person can answer>
 ```
 
-One line in Done for each saved part, quoted as read back. A read lists the text, status, blockers and Build record in place of Done.
+One line in Done for each saved part, quoted as read back. A read lists the text, status, blockers and Build record in place of Done. A list of waiting items gives each one's wait, quoted, and the status of what it points at where it is a link; a list of debrief Tickets gives each one's status, date and mistake line.

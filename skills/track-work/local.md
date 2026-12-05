@@ -1,6 +1,6 @@
 # Local Markdown
 
-Specs, Tickets, Build records, Surveys and Questions are Markdown files. Everything here works with a file reader and editor alone; commands are used only where they are quicker.
+Specs, Tickets, Build records, Surveys, Questions and relay notes are Markdown files. Everything here works with a file reader and editor alone; commands are used only where they are quicker.
 
 ## Where
 
@@ -9,6 +9,7 @@ The main checkout's `.scratch/`, also when working from a worktree. From a workt
 - `.scratch/<slug>/spec.md`
 - `.scratch/<slug>/issues/<NN>-<slug>.md`, numbered from 01 in dependency order, two digits.
 - `.scratch/<effort>/survey.md` for a Survey, and `.scratch/<effort>/questions/<NN>-<slug>.md` for its Questions, numbered from 01 in the order they were added, two digits.
+- `.scratch/relay/<date>-<slug>.md` for a relay note with no item in flight, as in [formats.md](formats.md).
 
 `.scratch/` is never in Git. Unless it is already ignored (`git check-ignore -q .scratch`, or a line for it in `.gitignore` or in `info/exclude` inside the main checkout's `.git`), add `.scratch/` to that `info/exclude`.
 
@@ -34,6 +35,27 @@ Blocked by:
 ---
 ```
 
+A Ticket or Question that waits has `Status: waiting` and a `Waiting on` line between `Status` and `Blocked by`. The line is one line of plain text, or a link written as the project writes its other links:
+
+```
+---
+Status: waiting
+Waiting on: the roofer's final invoice, due 2026-12-20
+Blocked by: []
+---
+```
+
+A Ticket from a debrief has two more lines after `Blocked by`, and a Mistake with a colon in it goes in double quotes:
+
+```
+---
+Status: delegate
+Blocked by: []
+From debrief: 2026-12-05
+Mistake: "built on the old price list without checking it"
+---
+```
+
 A Survey has `Status` alone. A Question has `Status` and `Blocked by`, a list of Question numbers in the same Survey, `[]` for none:
 
 ```
@@ -52,7 +74,13 @@ Blocked by:
 - **Save a Spec**: write `spec.md` with `Status: clarify` for a draft. **Publish**: change `Status` to `delegate` and write the full Spec. **Reopen**: change `Status` to `clarify`.
 - **Amend**: edit the part in place, then add the dated entry under Amendments (in a Ticket, to the Build record). A new Check goes last; a dropped Check is struck through with its reason.
 - **Publish Tickets**: one file each, blockers first, `Status` as given (`delegate` or `hands-on`). Look in `issues/` for a Ticket with the same title before writing.
-- **List unblocked**: read every Ticket's frontmatter in the Spec's folder. Unblocked means every number in `Blocked by` has `Status: done`; `declined` still blocks.
+- **List unblocked**: read every Ticket's frontmatter in the Spec's folder. Unblocked means every number in `Blocked by` has `Status: done`; `declined` and `waiting` still block. A Ticket with `Status: waiting` is never listed.
+- **Set waiting**: set `Status: waiting` and add, or change, the `Waiting on` line, touching nothing else in the frontmatter. **End a wait**: set the `Status` the caller names, delete the `Waiting on` line, and add the dated entry (Build record of a Ticket, end of the Answer of a Question).
+- **List the waiting items**: read every Ticket's and Question's frontmatter in the Spec's or Survey's folder, or in every folder under `.scratch/` when none is in question; keep those with `Status: waiting`. For a `Waiting on` that is a link to a file in the tracker (resolve a relative link from the item's own file), open that file and read its `Status`.
+- **Save a relay note**: add `- <date>: Relay note: <text>` as the last line of the item's `## Build record` (a Ticket; create the section if it has none) or of its `## Answer` (a Question), before a `## Claimed` section if there is one. With no item in flight, write `.scratch/relay/<date>-<slug>.md` in the main checkout; look there first for a file of that name, and add a line to it rather than writing over it.
+- **Find the latest relay note**: for an item, the last `Relay note:` line of its Build record or Answer. Of all, search every file under `.scratch/` for `Relay note:` lines and take the latest date, with ties given together.
+- **Publish a debrief Ticket**: as for any Ticket, with `From debrief` and `Mistake` in the frontmatter. Look in `issues/` for the same title first.
+- **List the Tickets from debriefs**: search every Ticket under the Spec's `issues/` folder, or under `.scratch/` when none is in question, for a `From debrief:` frontmatter line, and read each one's `Status`, `From debrief` and `Mistake`.
 - **Claim**: set `Status: active` and add the first Build record entry, `- <date>: Claimed. Branch <branch>.`, before any other work.
 - **Build record**: the last section of the Ticket, `## Build record`. Add the new entry as the last line. Create the section if the Ticket has none.
 - **Done or declined**: set `Status`, then add a Build record entry with the link the caller gave.
@@ -69,6 +97,6 @@ Change a file with a targeted edit where the tool allows it. When the whole file
 
 ## Read back
 
-Read the file again after the change. Find the changed part, and compare it with what was meant, word for word. Check that the lines around it, the frontmatter, and the Build record's earlier entries match what was there before. In a Survey, every other line under Fixed, and Target, Out of scope, Blank and Notes, must be word for word as before. Quote the changed line as read. A recorded answer is two reads: the Question file, then `survey.md`.
+Read the file again after the change. Find the changed part, and compare it with what was meant, word for word. Check that the lines around it, the frontmatter (a `Waiting on` line included, and `Blocked by` untouched), and the Build record's earlier entries match what was there before. In a Survey, every other line under Fixed, and Target, Out of scope, Blank and Notes, must be word for word as before. Quote the changed line as read. A recorded answer is two reads: the Question file, then `survey.md`.
 
 A failed write (tool error, a link that stopped opening): the text goes to a file outside the repository, such as in the system temp folder; give its path and stop.
