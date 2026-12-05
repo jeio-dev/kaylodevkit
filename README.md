@@ -25,6 +25,7 @@ When taking an idea to a merged change: settle what is wanted, write down what w
 Commands used beside the loop: sorting the tracker, looking back, passing work on, upkeep, and asking which skill fits.
 
 - [debrief](pages/debrief.md): reads a finished session's own record for what went wrong, quotes the moment behind every finding and drops any it cannot quote, checks again whether fixes from earlier debriefs held, and saves a fix as a Ticket only on your yes for it.
+- [relay](pages/relay.md): leaves work in flight as a note in which each claim about where it stands is marked checked, with what showed it and when, or assumed, and on pickup checks every checked claim again before any work, reports each change first, and stops for you when one no longer holds.
 - [upkeep](pages/upkeep.md): lists the structure that makes changes hard, each candidate citing the commits that changed it together or the fixes made in it, drops any candidate the history does not bear out, says plainly that the code needs nothing when none is left, and stops for your pick.
 
 ## Settle it
