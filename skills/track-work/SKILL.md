@@ -68,7 +68,7 @@ Write it in the format in [result.md](result.md). It holds the link to what chan
 
 | Operation | Used by |
 |---|---|
-| Read a Spec or Ticket, with its Build record | all five commands, `check-spec` |
+| Read a Spec or Ticket, with its Build record | `scope`, `spec`, `tickets`, `build`, `deliver`, `check-spec` |
 | Save, reopen or publish a Spec | `scope`, `spec` |
 | Amend or correct a Spec or Ticket, with the reason | `spec`, `tickets`, `build` |
 | Publish Tickets with blockers | `tickets`, `build` |
