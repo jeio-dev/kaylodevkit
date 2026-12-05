@@ -25,7 +25,7 @@ Calls: [challenge-goal](challenge-goal.md), [interview](interview.md), [research
 
 ## After
 
-The Survey and its Questions are saved in the project's tracker, and each answer is read back from it. Nothing else in the project is changed. Each session ends after one Question, naming the next one that can be taken and saying whether the Survey is clear; several fact lookups may be taken together.
+The Survey and its Questions are saved in the project's tracker, and each answer is read back from it. Nothing else in the project is changed, except that a Question settled by trying it leaves a throwaway prototype in a folder of its own, at the project root unless the project has a place for scratch work. The session that starts a Survey takes no Question: it ends once the Survey is saved and read back, naming the first Question to take, and does not say the Survey is clear. A session that works a Question ends after that one, naming the next one that can be taken and saying whether the Survey is clear; several fact lookups may be taken together.
 
 When it is clear, it lists the lines that stand unconfirmed, and tells you to type `/spec`. Until then it says what stands in the way and does not.
 
