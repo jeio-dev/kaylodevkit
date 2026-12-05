@@ -229,13 +229,13 @@ for (const value of ['true', 'false']) {
     assertOneFault(
       t,
       { [guide]: withFrontmatter('name: a-guide', `disable-model-invocation: ${value}`) },
-      `${guide}: only a command (scope, spec, tickets, build, deliver) may set disable-model-invocation`,
+      `${guide}: only a command (scope, spec, survey, tickets, build, deliver) may set disable-model-invocation`,
     );
   });
 }
 
-test('rule 2 allows all five commands', (t) => {
-  const others = ['spec', 'tickets', 'build', 'deliver'];
+test('rule 2 allows all six commands', (t) => {
+  const others = ['spec', 'survey', 'tickets', 'build', 'deliver'];
   const skills = others.map((name) => [
     `skills/${name}/SKILL.md`,
     `---\nname: ${name}\ndisable-model-invocation: true\n---\n`,
