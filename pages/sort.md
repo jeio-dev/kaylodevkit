@@ -26,7 +26,7 @@ Calls: [challenge-goal](challenge-goal.md), [follow-code](follow-code.md), [sear
 
 ## After
 
-Where you said yes, the item has the status you chose and a dated comment saying why, saved through `track-work` and read back from the tracker; a closed item says why it was closed. If you named the status yourself and nothing it read goes against it, it says what will change and writes it. It reads each item again just before writing, and asks again if the item changed. A no writes nothing for that item. It then says how many items are left on the list, and the next pick is yours.
+Where you said yes, the change is saved through `track-work` and read back from the tracker: the item has the status you chose and a dated comment saying why, and a closed item says why it was closed. A change it could not save is reported to you as unsaved, for example when `track-work` returns a question instead of writing. If you named the status yourself and nothing it read goes against it, it says what will change and writes it. It reads each item again just before writing, and asks again if the item changed. A no writes nothing for that item. It then says how many items are left on the list, and the next pick is yours.
 
 Next: `/build` for an item clear enough to build now, `/scope` for an idea nobody settled, `/spec` for a decision already made that is not yet a Spec, `/survey` for an item too large for one session; none for an item set to `done`, `declined` or `waiting`
 
