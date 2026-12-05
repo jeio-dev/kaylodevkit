@@ -14,6 +14,8 @@ Run it in a fresh session, and read everything from the tracker, the branch and 
 
 It stays thin. It orders guides and holds the pauses; what a guide already does is left to that guide. It calls a guide only when its own step needs it, and runs no call in a loop beyond the rounds written here. It pauses only where this text says so. Where a command cannot be run but a file gives what is needed (the Ticket's record, git's own files, output the user put in the folder), read the file. Stop only for what no file supplies, and say what stays unchecked.
 
+When the prompt says this run is for `assemble`, in a subagent, with the Spec branch named, the section "Run for `assemble`" below changes the branch, the pauses and the report. Typed alone, nothing in it applies.
+
 The user's words come first, then the project's docs, then this text. A project doc may add stops. It cannot remove the user's yes to merge, the user's yes to change an agreed Spec, or the safety rules in verify-change.
 
 ## 1. Take in the work
@@ -28,7 +30,7 @@ Read it through Skill(track-work), with its Spec, the Spec's other Tickets and t
 
 Then settle where the work stands:
 
-- **`hands-on`**: refuse. Show what the user must do, and mark the Ticket done through track-work on their word that it is.
+- **`hands-on`**: refuse, and build nothing. Call Skill(manual-steps) with what the Ticket says only a person can do, and give the user the script it makes, its report and how to run it: the user runs it, never Claude. Then mark the Ticket done through track-work on their word that it is, and not before. Ask for no key or secret in the chat. Name no next command: nothing was built, so there is nothing for `/deliver`.
 - **Blocked by a declined Ticket**: stop and name it. A declined blocker still blocks.
 - **`active`**: someone claimed it. Find the branch and the record. Judge each Check by what the record holds: an entry counts only with its action, its expectation and real output at a commit ([record.md](record.md)); "looks fine" is no result. Report, per Check, which have a result and which do not, and whether the review was done. Then ask whether to continue on that branch, doing nothing else first. With no branch and no record, say the Ticket is claimed and ask before taking it. If its pull request is merged, offer to mark it done.
 - **Sent back**: the record ends with a Verdict of no. Continue on the same branch, taking each of the Verdict's reasons as a finding, with no question.
@@ -53,7 +55,7 @@ Ends when every premise is judged and the code to change is understood.
 
 ## 4. Make it
 
-- Make the branch from the project's main branch, one branch per Ticket and one pull request. Never commit to the main branch. A wide refactor in several Tickets that cannot each pass alone may share one branch.
+- Make the branch from the project's main branch (run for `assemble`: from the Spec branch's tip), one branch per Ticket and one pull request. Never commit to the main branch. A wide refactor in several Tickets that cannot each pass alone may share one branch.
 - Changes already in the tree: when this is the first build from a Spec, pending glossary, decision-record and tracker-doc edits, where the project tracks them in Git, go in as the branch's first commit. Any other change nobody expected: stop and ask what to do with it.
 - Take the seam from the Ticket. With none, take the one Skill(lead-with-tests) proposes and record that as a departure.
 - Call Skill(lead-with-tests) for each Check that a test can show. A Check that only a person or the live surface can show waits for step 5.
@@ -103,7 +105,16 @@ Ends when every finding has an outcome and the record shows them.
 
 Add what remains to the Build record: departures from the Ticket, the results of the second round, and what was left. Write the report in the form in [result.md](result.md). With a description, the Build record goes in the message of the branch's last commit; make that commit empty if nothing else changed.
 
-End by naming the next command for the user to type in this session: `/deliver`. Name it only when every Check worked or nothing needed running, or the user accepted what could not. After a stop, name instead what the stop calls for.
+End by naming the next command for the user to type in this session: `/deliver`. (Run for `assemble`, the section below sets the ending.) Name it only when every Check worked or nothing needed running, or the user accepted what could not. After a stop, name instead what the stop calls for.
+
+## Run for `assemble`
+
+This section applies only when the prompt that started the run says it is for `assemble`, in a subagent, and names the Ticket and the Spec branch. Do not conclude it from the setting. A Spec branch that is not named, or does not exist, is a stop. The steps above hold unless this section says otherwise.
+
+- **Branches.** The Ticket's branch is made from the tip of the Spec branch, not from the main branch. Never commit to the Spec branch, and never merge into it: `assemble` does that. Before the report (after step 6 and before step 7), fetch where there is a remote, then merge the Spec branch's newest tip into the Ticket's branch, so that the report describes the branch as it will be merged. Read what came in and run again each Check it could affect, as [record.md](record.md) says for older entries, with the entries naming the merged commit. A merge that conflicts is stopped, not resolved: abort it, leave the branch as it was, and return the files in conflict. A Check the merge broke is a stop with its evidence, not a fix: what the other Tickets' work does to this one is for `assemble` to judge.
+- **Asks nothing.** No question to the user, through a tool or at the end of the report. Each place above and below that pauses or waits for a yes becomes a stop that returns its evidence and leaves the Ticket as that place says: the Spec proved wrong (all three cases, with no amending and no new Tickets, which wait for the user's yes), a Ticket too big (the first slice finished and committed, the rest proposed and added nowhere), a Ticket already claimed (reported per Check as in step 1, taken again by no one), a blocker that was declined, a Spec and a Ticket that disagree, three failed attempts at one Check, a Check that could not run, a change nobody expected in the tree, a serious finding that stands, a description or someone else's issue in place of a Ticket, and a `hands-on` Ticket (still refused, with the script from Skill(manual-steps) handed back as its path in the report).
+- **Claim and record.** The Ticket is claimed and its Build record kept as always, and the work stays on the Ticket's branch. No pull request is opened.
+- **Report.** In the form of [result.md](result.md), with each Check's result and each finding's outcome as in a typed run, so that `assemble` can run the Checks again. The Work line also names the Spec branch and the commit of it that was merged in. Next is never `/deliver`: after a clean run it says the branch is ready for `assemble` to merge, and after a stop it says what the stop calls for, for `assemble` to pass on.
 
 ## When the work proves the Spec wrong
 

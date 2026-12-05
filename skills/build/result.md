@@ -27,4 +27,6 @@ Written at the end of a run, in the conversation. It repeats what the record hol
 **Next:** <the command to type, and why>
 ```
 
+Run for `assemble`, the Work line also names the Spec branch and the commit of it merged in, and Next is not `/deliver`: see `SKILL.md`.
+
 Each Check is listed alone: there is no total such as "2 of 3". Name `/deliver` as Next only when the work is verified or the user accepted what could not be. After a stop for evidence against the Spec, Next is `/spec` and then `/tickets`. After a stop on a Ticket that is too big, Next is `/scope` or `/tickets`, or `/build` again for the next Ticket.
