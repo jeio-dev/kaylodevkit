@@ -38,3 +38,4 @@ Next: type `/build` in a fresh session, once for each Ticket, starting with thos
 3. Nothing was published before your yes, and typed on a draft Spec with open decisions it made no Tickets and told you to type `spec` first.
 4. After an amendment, each open Ticket was judged (still matches, corrected with the reason, or declined), added Checks got a Ticket, and finished Tickets were left as they were.
 5. Each Ticket as published holds its Spec link, its blockers, its Change and its Checks under the Spec's numbers, and it ended by naming `build` for you to type in a fresh session per Ticket.
+6. It ended by naming `build`, once for each Ticket you want built, starting with one nothing blocks; when the Spec had more than one Ticket it also named `assemble` with the Spec, and said when each fits. A Spec cut into a single Ticket named `build` alone.
