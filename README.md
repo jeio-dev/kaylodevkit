@@ -17,6 +17,7 @@ When taking an idea to a merged change: settle what is wanted, write down what w
 - [deliver](pages/deliver.md): brings `main` in, waits for CI, gets a Verdict from fresh check-spec and check-reach runs, and asks to merge only afterwards, about the branch as it stands then; an earlier go-ahead is not taken as the yes, a changed diff voids it, and one refusing judge stops it even when CI is green.
 - [scope](pages/scope.md): runs the understanding guides on an unsettled idea or a draft Spec, in order, and ends on a numbered recap in which each settled answer has its source or is marked unconfirmed, and each skipped guide has its reason.
 - [spec](pages/spec.md): writes what was agreed as a Spec, each decision naming where it was agreed and the rest listed as open, shows it to you whole once, and saves it only on your yes; an agreed Spec is amended only on your yes, keeping every Check number.
+- [survey](pages/survey.md): plans an effort too big for one session as a Survey of Questions answered one per session, each fixed line naming its source or marked unconfirmed, a decision that is yours waiting for your answer, every unanswered Question resting on a new or replaced answer judged again with a reason, and the Survey called clear only after it is read again.
 - [tickets](pages/tickets.md): turns an agreed Spec into Tickets with their blockers, shows every Check word for word beside the Ticket that holds it before anything is published, and after an amendment judges each open Ticket against the Spec.
 
 ## Settle it

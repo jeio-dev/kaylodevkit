@@ -13,7 +13,7 @@ const path = require('node:path');
 const usage = 'usage: scripts/site [folder]   (default: this repo; writes <folder>/site/)';
 const out = 'site';
 const groups = ['Loop', 'Settle it', 'Find out', 'Shape it', 'Make it', 'Prove it'];
-const commands = ['scope', 'spec', 'tickets', 'build', 'deliver'];
+const commands = ['scope', 'spec', 'survey', 'tickets', 'build', 'deliver'];
 const skillLine = /^- \[([a-z0-9-]+)\]\(pages\/([a-z0-9-]+)\.md\): (.+)$/;
 
 // A fault in the text, already worded as "file:line: what".
