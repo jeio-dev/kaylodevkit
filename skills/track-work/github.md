@@ -6,7 +6,7 @@ A Spec is one issue, and its Tickets are sub-issues of it, with blockers as nati
 
 - A GitHub remote exists, and `gh auth status` shows a logged-in account that `gh repo view` can use from inside the checkout. If not, stop and say which is missing.
 - In a fork, `gh` may point at the parent repository. Check what `gh repo view --json nameWithOwner` names against what the tracker doc says before the first create of the run; if it is not the project's, return it as a question.
-- The labels the statuses need (`clarify`, `delegate`, `hands-on`, or the names in `docs/agents/triage-labels.md`) exist in the repository. Create a missing one with `gh label create`, and say so. A Survey also needs `survey`, and its Questions `question` and one label for the kind (`talk-it-through`, `try-it`, `look-it-up`, `chore`). `waiting` is made when the first wait is set, and `debrief` when the first debrief Ticket is published. Make no other label.
+- The labels the statuses need (`clarify`, `delegate`, `hands-on`, or the names in `docs/agents/triage-labels.md`) exist in the repository. Create a missing one with `gh label create`, and say so; **Prepare the status labels** below does all of them at once. A Survey also needs `survey`, and its Questions `question` and one label for the kind (`talk-it-through`, `try-it`, `look-it-up`, `chore`). `waiting` is made when the first wait is set, and `debrief` when the first debrief Ticket is published. Make no other label.
 
 ## Operations
 
@@ -34,9 +34,20 @@ A Spec is one issue, and its Tickets are sub-issues of it, with blockers as nati
 - **Mark a Fixed line replaced** and **Move a Question to Out of scope**: the same edits as in [formats.md](formats.md), on the Survey's body and the Question's, each taken fresh; a Question moved out of scope is closed as not planned.
 - **List the unanswered Questions resting on a line**: the Survey's `subIssues` that are open, whose "Rests on" names the line's Question by `#<number>` or its gist.
 
+## Prepare the labels
+
+For **Prepare the status labels**, once the repository is checked as under "Before the first write".
+
+1. List the labels: `gh label list --limit 1000 --json name,description,color`. The default limit is thirty and would hide labels that are there.
+2. Set the wanted names (the five statuses, as in SKILL.md) against the listing, name by name. A listed label that is the same name, or the same but for case, is there: record how it is spelled and make nothing for it. A wanted name that is not listed is missing.
+3. Take the listing fresh again just before creating, so that a label made in the meantime is not made twice. Then `gh label create <name>` for each that is still missing, with no colour or description of its own choosing beyond what the command asks. Make no other label, and touch no other: `gh label edit` and `gh label delete` are not used.
+4. List the labels again as in step 1. Each label that was made must now be listed; each wanted name that is still not listed is quoted as missing, with the command's own message if it failed. A failed create stops nothing else: the rest are still tried, and the result says which failed.
+
+The result names the labels made (as the second listing shows them), the ones already there (with their spelling), and the ones still missing. With none missing and none made, it says there was nothing to do.
+
 ## Read back
 
-After each write, view the issue again with `gh issue view <n> --json body,title,labels,assignees,state,stateReason,blockedBy,parent`, and for a Build record, the comment fetched by its id. A wait or a status change is read back as the label, the state still open, and its new comment, and a status change away from `active` as no assignee left; a relay note as its comment, found again by its URL; a debrief Ticket as its label and the first two lines of its body. A recorded answer is two views, the Question and the Survey; blockers wired in the second pass are checked on each Question. Every other line under Fixed in the Survey stays word for word. Compare the changed part with what was meant, word for word; check the rest of the body and the earlier Build record entries against what was there before; check labels, assignee, state and links. Quote the changed text as read.
+After each write, view the issue again with `gh issue view <n> --json body,title,labels,assignees,state,stateReason,blockedBy,parent`, and for a Build record, the comment fetched by its id. A wait or a status change is read back as the label, the state still open, and its new comment, and a status change away from `active` as no assignee left; a relay note as its comment, found again by its URL; a debrief Ticket as its label and the first two lines of its body. Prepared labels are read back as the second listing, not from what `gh label create` printed. A recorded answer is two views, the Question and the Survey; blockers wired in the second pass are checked on each Question. Every other line under Fixed in the Survey stays word for word. Compare the changed part with what was meant, word for word; check the rest of the body and the earlier Build record entries against what was there before; check labels, assignee, state and links. Quote the changed text as read.
 
 A failed `gh` call, or a call that failed partway (an issue made but a link not): put the text in a file outside the repository, such as in the system temp folder, and give its path. Name what exists on GitHub now, with links, and what is missing, and stop. The rerun looks for what exists before adding.
 
