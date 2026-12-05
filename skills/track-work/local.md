@@ -69,6 +69,6 @@ Change a file with a targeted edit where the tool allows it. When the whole file
 
 ## Read back
 
-Read the file again after the change. Find the changed part, and compare it with what was meant, word for word. Check that the lines around it, the frontmatter, and the Build record's earlier entries match what was there before. In a Survey, every other line under Fixed, and Target, Notes, Blank and Out of scope, must be word for word as before. Quote the changed line as read. A recorded answer is two reads: the Question file, then `survey.md`.
+Read the file again after the change. Find the changed part, and compare it with what was meant, word for word. Check that the lines around it, the frontmatter, and the Build record's earlier entries match what was there before. In a Survey, every other line under Fixed, and Target, Out of scope, Blank and Notes, must be word for word as before. Quote the changed line as read. A recorded answer is two reads: the Question file, then `survey.md`.
 
 A failed write (tool error, a link that stopped opening): the text goes to a file outside the repository, such as in the system temp folder; give its path and stop.

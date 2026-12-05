@@ -71,20 +71,21 @@ What was verified and how, review findings with what became of them, and departu
 # Survey: <Title>
 
 ## Target
-## Notes
 ## Fixed
-## Blank
 ## Out of scope
+## Blank
+## Notes
 ```
 
-- **Target** is what the effort should end with, in a sentence that can be checked. **Notes** are facts found, each with where it was found. **Blank** is what nobody has said yet.
+- **Target** is what the effort should end with, in a sentence that can be checked.
 - **Fixed** is one line for each answered Question: the gist, its source, and a link to the Question. Until the first, it says "None yet."
 - A source is the user's words quoted with the date, a file quoted, or an outside source quoted with the date it was read. A line that has none says `Unconfirmed:` and what was said and by whom. A line never lacks both.
-- **Out of scope** is one line for each item left out, with who dropped it, the date and their words, and a link to its Question where it had one.
 - Fixed line: `- Times show in the club's local time only. Source: the user, 2026-12-02: "club time, always". Question: [[tide-times/questions/01-time-zone|Which time zone the times show in]]`
 - Unconfirmed line: `- Offers go out by email only. Unconfirmed: the user said "probably email" on 2026-12-03, and no file says so. Question: <link>`
 - Replaced line: the old line struck through, then `Replaced on 2026-12-04 by <link to the replacing Question>.` with its words kept. The new line ends with `Replaces: <link to the old Question>.`
 - A line under Fixed is never reworded. It is added, or marked replaced.
+- **Out of scope** is one line for each item left out, with who dropped it, the date and their words, and a link to its Question where it had one.
+- **Blank** is what nobody has said yet. **Notes** are facts found, each with where it was found.
 
 ## Question
 
