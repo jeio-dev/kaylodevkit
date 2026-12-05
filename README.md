@@ -24,6 +24,8 @@ When taking an idea to a merged change: settle what is wanted, write down what w
 
 Commands used beside the loop: sorting the tracker, looking back, passing work on, upkeep, and asking which skill fits.
 
+- [upkeep](pages/upkeep.md): lists the structure that makes changes hard, each candidate citing the commits that changed it together or the fixes made in it, drops any candidate the history does not bear out, says plainly that the code needs nothing when none is left, and stops for your pick.
+
 ## Settle it
 
 When what is wanted, what a word means or which rule holds is still open.
