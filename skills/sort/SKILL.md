@@ -22,7 +22,7 @@ Ends when it is known whether the whole tracker or one item is to be sorted.
 
 ## 2. List what needs a decision, and choose nothing
 
-Call Skill(track-work) to read every item that is not `done` or `declined`, in every effort of the tracker: its status, who wrote it (a `Reported by` line, or the author on GitHub; an item with neither is the user's own), blockers, wait line, text, every comment and Build record. Also have it list the waiting items, with the state of what each waits on. Then read the history: `git log` with its merges, or the saved logs the user points to, and on GitHub the pull requests the items name. Without history, say so, and judge only what it was not needed for.
+Call Skill(track-work) to list the open items with their comments, in every effort of the tracker: each item's status, who wrote it (a `Reported by` line, or the author on GitHub; an item with neither is the user's own), blockers, wait line, text, every comment and Build record. Also have it list the waiting items, with the state of what each waits on. Then read the history: `git log` with its merges, or the saved logs the user points to, and on GitHub the pull requests the items name. Without history, say so, and judge only what it was not needed for.
 
 Read every comment of every item, because the status never shows what a thread settled.
 
@@ -84,7 +84,7 @@ If the user's argument or reply already names the status for an item, that is th
 
 Before writing an item, read it again through Skill(track-work). If it changed since step 3, say what changed and ask again for that item.
 
-For each item the user agreed to, have Skill(track-work) set the status they chose and add the comment saying why: the one in "Would write", or their words where they changed it. An item closed as `done` or `declined` says why. A `waiting` item has the line saying what it waits on. Questions for a reporter go on the item as a comment, and the status stays `clarify`. A no, or a "leave it", writes nothing for that item.
+For each item the user agreed to, have Skill(track-work) set the status they chose, giving it the status you read, with the comment saying why: the one in "Would write", or their words where they changed it. An item closed as `done` or `declined` says why. A `waiting` item has the line saying what it waits on. Questions for a reporter go on the item as a comment, and the status stays `clarify`. A no, or a "leave it", writes nothing for that item.
 
 Report what Skill(track-work) read back, including anything it did not write. Name the command to type next for each item. Then say how many items are left on the list, and stop. The next one is the user's pick.
 
