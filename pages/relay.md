@@ -28,7 +28,7 @@ Calls: [track-work](track-work.md), [verify-change](verify-change.md)
 
 ## After
 
-**Writing** leaves one saved note, as a dated entry in the Ticket's Build record, or as a file when no item is in flight, with the saved text quoted back to you. It tells you where the note is and whether it travels: a local note sits in `.scratch/`, which is not in Git, so a push does not carry it, and it must be copied if the next session is on another machine. The reply also names each belief that the files contradicted, any change not committed, and what to type first. Nothing is pushed and none of the next session's work is started.
+**Writing** leaves one note, saved through the tracker as a dated entry on the item in flight, or as a file when no item is in flight, with the saved text quoted back to you. It tells you where the note is and whether it travels: a local note sits in `.scratch/`, which is not in Git, so a push does not carry it, and it must be copied if the next session is on another machine. The reply also names each belief that the files contradicted, any change not committed, and what to type first. Nothing is pushed and none of the next session's work is started.
 
 **Picking up** saves and changes nothing. It reports first, in this order: what still holds, what changed, what was not checked again, and the assumed claims still to check. If every checked claim holds, it says where the work stands and names the command from the note, which you type. If one no longer holds, it gives what it found beside what the note says and what the next step leans on it, then stops and asks how to go on; it names no command, and does not carry on, repair the difference, rewrite the note or add to a Ticket.
 
