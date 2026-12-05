@@ -68,7 +68,7 @@ Ends when one answer, or the answer that nothing fits, is chosen and every claim
 
 ## 5. Reply
 
-Lead with the answer, and keep it short unless the user asked for the whole map. In this order:
+Put the answer first. A few lines are enough; go longer only if the user wants every skill laid out. In this order:
 
 1. The skill, and that it is installed, with where.
 2. The quoted line that shows it fits.
