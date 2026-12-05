@@ -26,7 +26,7 @@ const rules = [
   checkPageLinks,
 ];
 
-const commands = ['scope', 'spec', 'survey', 'tickets', 'build', 'deliver', 'sort', 'debrief', 'relay', 'upkeep', 'ask'];
+const commands = ['scope', 'spec', 'survey', 'tickets', 'build', 'deliver', 'sort', 'debrief', 'relay', 'upkeep', 'ask', 'assemble', 'setup'];
 const headings = ['Before', 'During', 'After', 'Judge it by', 'Seen in use'];
 const sourceFields = ['Label', 'From', 'Took', 'Differs', 'Left out'];
 const labels = ['Own', 'Combined', 'Adapted'];
