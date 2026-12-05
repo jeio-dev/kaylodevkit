@@ -7,7 +7,7 @@ Specs, Tickets, Build records, Surveys, Questions and relay notes are Markdown f
 The main checkout's `.scratch/`, also when working from a worktree. From a worktree, the main checkout is the parent of the folder `git rev-parse --path-format=absolute --git-common-dir` prints; without a shell, read the `.git` file in the worktree, whose `gitdir:` line points into it. The tracker doc may name another place, and wins.
 
 - `.scratch/<slug>/spec.md`
-- `.scratch/<slug>/issues/<NN>-<slug>.md`, numbered from 01 in dependency order, two digits.
+- `.scratch/<slug>/issues/<NN>-<slug>.md`, numbered from 01 in dependency order, two digits. A debrief Ticket with no Spec goes in `.scratch/debrief/issues/`, numbered the same way, with no `Spec:` line.
 - `.scratch/<effort>/survey.md` for a Survey, and `.scratch/<effort>/questions/<NN>-<slug>.md` for its Questions, numbered from 01 in the order they were added, two digits.
 - `.scratch/relay/<date>-<slug>.md` for a relay note with no item in flight, as in [formats.md](formats.md).
 
@@ -79,7 +79,7 @@ Blocked by:
 - **List the waiting items**: read every Ticket's and Question's frontmatter in the Spec's or Survey's folder, or in every folder under `.scratch/` when none is in question; keep those with `Status: waiting`. For a `Waiting on` that is a link to a file in the tracker (resolve a relative link from the item's own file), open that file and read its `Status`.
 - **Save a relay note**: add `- <date>: Relay note: <text>` as the last line of the item's `## Build record` (a Ticket; create the section if it has none) or of its `## Answer` (a Question), before a `## Claimed` section if there is one. With no item in flight, write `.scratch/relay/<date>-<slug>.md` in the main checkout; look there first for a file of that name, and add a line to it rather than writing over it.
 - **Find the latest relay note**: for an item, the last `Relay note:` line of its Build record or Answer. Of all, search every file under `.scratch/` for `Relay note:` lines and take the latest date, with ties given together.
-- **Publish a debrief Ticket**: as for any Ticket, with `From debrief` and `Mistake` in the frontmatter. Look in `issues/` for the same title first.
+- **Publish a debrief Ticket**: as for any Ticket, with `From debrief` and `Mistake` in the frontmatter, and with no `Spec:` line when the caller gives no Spec (the folder is `.scratch/debrief/issues/`). Look in `issues/` for the same title first.
 - **List the Tickets from debriefs**: search every Ticket under the Spec's `issues/` folder, or under `.scratch/` when none is in question, for a `From debrief:` frontmatter line, and read each one's `Status`, `From debrief` and `Mistake`.
 - **Claim**: set `Status: active` and add the first Build record entry, `- <date>: Claimed. Branch <branch>.`, before any other work.
 - **Build record**: the last section of the Ticket, `## Build record`. Add the new entry as the last line. Create the section if the Ticket has none.

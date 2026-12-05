@@ -52,7 +52,7 @@ Blocked by: <Ticket numbers, or none>
 - **Change** says the behavior wanted, with no file-by-file steps.
 - **Seams** and **Out of scope** appear only when there is something to say.
 - **Build record** is added at the first entry, and is always the last section.
-- A Ticket that waits also has `Waiting on:`, one line, in the same place as `Blocked by`: a link to another item in the tracker, a date, or a plain description. A Ticket that came from a debrief also has `From debrief:` (a date) and `Mistake:` (one line, as quoted). All three lines are present only when they apply.
+- A Ticket that waits also has `Waiting on:`, one line, in the same place as `Blocked by`: a link to another item in the tracker, a date, or a plain description. A Ticket that came from a debrief also has `From debrief:` (a date) and `Mistake:` (one line, as quoted). All three lines are present only when they apply. A debrief Ticket may have no Spec: it then has no `Spec:` line, and its `From debrief:` and `Mistake:` lines stand in for one. No other Ticket lacks a Spec.
 
 ## Checks
 
