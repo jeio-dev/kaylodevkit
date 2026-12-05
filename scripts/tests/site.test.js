@@ -8,6 +8,7 @@ const { makeFolder, runFile, runScript } = require('./fixture.js');
 
 const groups = {
   Loop: 'Commands, in order.',
+  'Around the loop': 'Commands beside the loop.',
   'Settle it': 'When it is open.',
   'Find out': 'When a fact is missing.',
   'Shape it': 'When the form is in question.',
@@ -80,7 +81,7 @@ test('the fixture site has the index and every page', (t) => {
   assert.match(index, /<a class="row" href="scope\.html"><span class="sk">\/scope<\/span><span>Settles an idea\.<\/span><\/a>/);
   assert.match(index, /<span class="sk">a-guide<\/span><span>Guides with <strong>care<\/strong>\.<\/span>/);
   assert.match(index, /<span class="sk">b-guide<\/span><span>Guides <code>again<\/code>\.<\/span>/);
-  assert.equal(index.match(/None yet\./g).length, 3);
+  assert.equal(index.match(/None yet\./g).length, 4);
   assert.doesNotMatch(index, /Install|not a group/);
 });
 
@@ -226,7 +227,7 @@ test('a README with no skills yet gives an index of empty groups', (t) => {
   const { run, read } = build(t, { 'README.md': readme() });
   assert.equal(run.status, 0, run.output);
   assert.match(run.output, /^site: 0 skills\./);
-  assert.equal(read('index.html').match(/None yet\./g).length, 6);
+  assert.equal(read('index.html').match(/None yet\./g).length, 7);
 });
 
 test('it runs on the real README and whatever Pages exist', (t) => {

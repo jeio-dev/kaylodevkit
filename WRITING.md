@@ -41,7 +41,7 @@ Before changing unfamiliar code, call Skill(follow-code).
 
 Only guides are called. What the user types next is written `/name`, which is not a call; only a command may name a command that is not built yet. An example of either form goes in a code block. `SKILL.md` never links to its Page.
 
-The six commands (`scope`, `spec`, `survey`, `tickets`, `build`, `deliver`), and only they, set `disable-model-invocation: true`. Every other skill is a guide:
+The eleven commands (`scope`, `spec`, `survey`, `tickets`, `build`, `deliver`, `sort`, `debrief`, `relay`, `upkeep`, `ask`), and only they, set `disable-model-invocation: true`. Every other skill is a guide:
 
 - A guide returns its results. Only `define-terms`, `record-choice`, `prototype-idea`, `lead-with-tests`, `isolate-fault`, `track-work` and `writing-guidance` write as their job.
 - A guide in a fresh subagent asks the user nothing and launches no reviewers.
@@ -81,6 +81,7 @@ Off the Page: origins, Upstream comparison, install steps, the procedure, and wh
 | `scope`, `spec`, `tickets` | Three, one a required pause | Three of three |
 | `survey` | Two, one a required stop | Three of three |
 | `build`, `deliver` | Two, one a required stop | Three of three |
+| `sort`, `debrief`, `relay`, `upkeep`, `ask` | Two, one a required stop | Three of three |
 
 - A guide's hits run with and without the Kit, and must score higher with it. Picking and step-following use one arm.
 - A skill that asks: the Scenario ends at its first question, the right one, with nothing decided for the user.
